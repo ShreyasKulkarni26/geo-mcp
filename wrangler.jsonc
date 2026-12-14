@@ -1,0 +1,50 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "geo-probe-mcp",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-14",
+	"compatibility_flags": [
+		"nodejs_compat",
+		"global_fetch_strictly_public"
+	],
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": [
+			"/r/*",
+			"/api/*",
+			"/mcp",
+			"/health",
+			"/sample-report",
+			"/authorize",
+			"/oauth/*",
+			"/.well-known/*"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "geo_probe",
+			"database_name": "geo-probe",
+			"database_id": "f5385c76-6eb7-4b14-8736-c6ff71545894",
+			"remote": true
+		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "OAUTH_KV",
+			"id": "40379539ac02439daf186fbc331dc9c0",
+			"remote": true
+		}
+	],
+	"vars": {
+		"PUBLIC_ORIGIN": "https://geo-probe-mcp.hugo-fashion.workers.dev"
+	},
+	"triggers": {
+		"crons": [
+			"17 3 * * *"
+		]
+	},
+	"observability": {
+		"enabled": true
+	}
+}
