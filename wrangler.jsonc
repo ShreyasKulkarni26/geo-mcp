@@ -23,7 +23,7 @@
 	},
 	"d1_databases": [
 		{
-			"binding": "geo_probe",
+			"binding": "DB",
 			"database_name": "geo-probe",
 			"database_id": "f5385c76-6eb7-4b14-8736-c6ff71545894",
 			"remote": true
