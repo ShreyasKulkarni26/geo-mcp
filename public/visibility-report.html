@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flipkart — AI Visibility Report | GEO Probe</title>
+  <meta name="description" content="Evidence-led AI visibility report for Flipkart: 36 brand-blind buying questions, appearance rate, share of voice, citations, diagnosis, and full question traces.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --bg-warm: #f3f1ec;
+      --surface: #ffffff;
+      --surface-alt: #fcfcfa;
+      --ink: #14171f;
+      --ink-muted: #5a6275;
+      --ink-soft: #7a8191;
+      --line: #e4e1d8;
+      --line-light: #eae8e1;
+      --terracotta: #d96b43;
+      --terracotta-soft: #f6ebe7;
+      --ochre: #e09f3e;
+      --ochre-soft: #fbf3e3;
+      --teal: #2a7b76;
+      --teal-soft: #e8f2f1;
+      --sky: #e8f4f8;
+      --daylight: #fdf6e9;
+      --slate: #8792a6;
+      --stone: #d6d2c8;
+      --good: #2f7a5e;
+      --good-soft: #eaf5f0;
+      --warn: #a0681a;
+      --warn-soft: #fbf3e3;
+      --bad: #b5452c;
+      --bad-soft: #fbede9;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(20, 23, 31, 0.04);
+      --shadow-hover: 0 10px 32px rgba(20, 23, 31, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --max: 1360px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.7; color: var(--ink); background: var(--bg);
+      -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+    svg { display: block; }
+    a { color: var(--teal); text-decoration: none; text-underline-offset: 3px; }
+    a:hover { text-decoration: underline; }
+    p, h1, h2, h3, h4, h5 { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    button { font: inherit; color: inherit; background: none; border: none; padding: 0; margin: 0; cursor: pointer; }
+    input, select { font: inherit; color: inherit; margin: 0; }
+    .container { width: min(100% - 56px, var(--max)); margin-inline: auto; }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px; line-height: 1.5; letter-spacing: 0.08em;
+      text-transform: uppercase; font-weight: 500;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.025em; line-height: 1.12; font-weight: 700;
+    }
+    h2 { font-size: clamp(28px, 3.6vw, 42px); max-width: 900px; }
+    h3 { font-size: 19px; letter-spacing: -0.015em; font-weight: 650; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 14px;
+      color: var(--ink-muted); margin-bottom: 18px;
+    }
+    .section-index::before { content: ''; width: 30px; height: 1px; background: var(--terracotta); flex-shrink: 0; }
+    .section-label { color: var(--terracotta); }
+    .section { padding: 84px 0; border-bottom: 1px solid var(--line); }
+    .section-alt { background: #f6f5f1; }
+    .section-header { margin-bottom: 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+    .section-header .lead { font-size: 16px; line-height: 1.85; color: var(--ink-muted); max-width: 680px; margin-top: 16px; }
+    .section-heading-index { min-width: 0; }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.65s var(--ease), transform 0.65s var(--ease); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Topbar */
+    .topbar {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      background: rgba(250, 249, 246, 0.88);
+      backdrop-filter: saturate(120%) blur(14px);
+      -webkit-backdrop-filter: saturate(120%) blur(14px);
+      border-bottom: 1px solid rgba(228, 225, 216, 0.85);
+    }
+    .topbar-inner {
+      width: min(100% - 56px, var(--max)); margin-inline: auto;
+      min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+    .brand:hover { text-decoration: none; }
+    .brand-mark { width: 32px; height: 32px; flex-shrink: 0; }
+    .brand-name { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .brand-name span { color: var(--ink-muted); font-weight: 500; }
+    .nav { display: flex; align-items: center; gap: 26px; }
+    .nav-link { font-size: 13px; color: var(--ink-muted); text-decoration: none; transition: color .2s ease; }
+    .nav-link:hover { color: var(--ink); text-decoration: none; }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+      font-size: 13px; font-weight: 550; color: var(--ink); background: var(--surface);
+      border: 1px solid #cfcac0; border-radius: 8px; text-decoration: none;
+      transition: all .25s var(--ease); white-space: nowrap;
+    }
+    .nav-cta:hover { border-color: #a8a49a; transform: translateY(-1px); text-decoration: none; }
+    @media (max-width: 900px) { .nav-link { display: none; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 12px 18px; font-size: 13px; font-weight: 550;
+      border-radius: 8px; border: 1px solid transparent; cursor: pointer;
+      transition: all .25s var(--ease); text-decoration: none; white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-primary:hover { background: #2a2f3a; color: #fff; transform: translateY(-1px); text-decoration: none; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #cfcac0; }
+    .btn-secondary:hover { border-color: #a8a49a; transform: translateY(-1px); text-decoration: none; }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* Hero */
+    .hero {
+      padding-top: 68px;
+      background:
+        radial-gradient(ellipse 960px 540px at 76% 24%, rgba(232, 244, 248, .95) 0%, rgba(232, 244, 248, 0) 70%),
+        radial-gradient(ellipse 720px 520px at 14% 78%, rgba(253, 246, 233, .95) 0%, rgba(253, 246, 233, 0) 72%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--line); overflow: clip;
+    }
+    .hero-inner {
+      width: min(100% - 56px, var(--max)); margin-inline: auto;
+      padding: 56px 0 52px; display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      gap: 40px; align-items: center;
+    }
+    .hero-kicker { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; color: var(--ink-muted); flex-wrap: wrap; }
+    .kicker-line { width: 28px; height: 1px; background: var(--terracotta); }
+    .hero h1 { font-size: clamp(40px, 5.2vw, 70px); line-height: 1; letter-spacing: -0.04em; font-weight: 800; margin-bottom: 20px; }
+    .hero h1 .soft { color: #6a7080; font-weight: 700; }
+    .hero-lead { font-size: 17px; line-height: 1.85; color: var(--ink-muted); max-width: 620px; margin-bottom: 28px; }
+    .hero-meta { display: flex; gap: 12px 28px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--line); }
+    .meta-item { min-width: 130px; }
+    .meta-item .m-label { display: block; color: var(--ink-soft); margin-bottom: 5px; }
+    .meta-item .m-value { font-size: 14px; font-weight: 550; color: var(--ink); }
+    .hero-visual { position: relative; display: flex; align-items: center; justify-content: center; min-height: 380px; }
+    .hero-visual svg { width: 100%; max-width: 580px; height: auto; filter: drop-shadow(0 18px 36px rgba(20,23,31,.035)); }
+    .visual-tag {
+      position: absolute; background: rgba(255,255,255,.9); backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(228,225,216,.95);
+      padding: 12px 15px; border-radius: 10px; box-shadow: 0 8px 26px rgba(20,23,31,.05);
+    }
+    .visual-tag .t-label { display: block; color: var(--ink-soft); margin-bottom: 3px; }
+    .visual-tag .t-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+    .visual-tag .t-sub { font-size: 11px; color: var(--ink-muted); }
+    .tag-1 { top: 4%; left: 2%; } .tag-2 { top: 16%; right: 0; } .tag-3 { bottom: 8%; left: 4%; }
+    @media (max-width: 1100px) {
+      .hero-inner { grid-template-columns: 1fr; padding: 44px 0 36px; gap: 16px; }
+      .hero-visual { min-height: 320px; max-width: 600px; width: 100%; justify-self: center; }
+    }
+    @media (max-width: 700px) {
+      .visual-tag { padding: 9px 11px; } .visual-tag .t-value { font-size: 14px; }
+      .tag-2 { right: -6px; } .tag-3 { bottom: 2%; }
+    }
+    /* Integrity banner */
+    .integrity-banner {
+      background: #fbf7f1; border-bottom: 1px solid #e9dcc8;
+    }
+    .integrity-inner {
+      width: min(100% - 56px, var(--max)); margin-inline: auto;
+      padding: 18px 0; display: flex; gap: 18px; align-items: flex-start;
+    }
+    .integrity-icon {
+      width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+      background: var(--ochre-soft); color: var(--warn);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .integrity-icon svg { width: 17px; height: 17px; }
+    .integrity-body { font-size: 13.5px; line-height: 1.75; color: #6a5c4b; max-width: 1120px; }
+    .integrity-body strong { color: var(--ink); font-weight: 600; }
+    .integrity-body .mono { color: var(--warn); display: block; margin-bottom: 4px; }
+
+    /* Filter bar */
+    .filter-bar {
+      background: var(--surface); border-bottom: 1px solid var(--line);
+      position: sticky; top: 68px; z-index: 90;
+      box-shadow: 0 4px 12px rgba(20,23,31,.02);
+    }
+    .filter-inner {
+      width: min(100% - 56px, var(--max)); margin-inline: auto;
+      padding: 14px 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .filter-label { color: var(--ink-soft); margin-right: 2px; }
+    .control {
+      min-height: 38px; padding: 7px 30px 7px 12px; font-size: 13px;
+      background: #fbfaf8; border: 1px solid #d9d6ce; border-radius: 7px;
+      outline: none; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6275' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+    }
+    .control:hover { border-color: #b9b5ab; }
+    .control:focus { border-color: #8fbab7; box-shadow: 0 0 0 3px rgba(42,123,118,.08); }
+    .filter-search {
+      min-height: 38px; padding: 7px 12px; font-size: 13px; flex: 1; min-width: 180px; max-width: 340px;
+      background: #fbfaf8; border: 1px solid #d9d6ce; border-radius: 7px; outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .filter-search::placeholder { color: #9aa0aa; }
+    .filter-search:focus { border-color: #8fbab7; box-shadow: 0 0 0 3px rgba(42,123,118,.08); }
+    .filter-reset { font-size: 12.5px; color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; }
+    .filter-reset:hover { color: var(--ink); }
+    .filter-status { margin-left: auto; color: var(--ink-soft); white-space: nowrap; }
+    @media (max-width: 760px) { .filter-status { margin-left: 0; width: 100%; } }
+
+    /* Cards & surfaces */
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0;
+    }
+    .card-hover { transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease); }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: #d2cec4; }
+    .card-head {
+      padding: 26px 28px 20px; display: flex; justify-content: space-between;
+      align-items: flex-start; gap: 16px; flex-wrap: wrap;
+    }
+    .card-head h3 { font-size: 21px; margin-bottom: 5px; }
+    .card-sub { font-size: 13px; color: var(--ink-muted); line-height: 1.65; max-width: 640px; }
+    .card-kicker { color: var(--ink-soft); display: block; margin-bottom: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500;
+      letter-spacing: 0.04em; border-radius: 5px; white-space: nowrap;
+      background: #f3f1ec; color: var(--ink-muted); border: 1px solid #e6e3da;
+    }
+    .pill.terracotta { background: var(--terracotta-soft); color: #a84825; border-color: #eed7ce; }
+    .pill.teal { background: var(--teal-soft); color: #1f635e; border-color: #c9e2e0; }
+    .pill.ochre { background: var(--ochre-soft); color: #8a5a12; border-color: #efdfbc; }
+    .pill.good { background: var(--good-soft); color: #226149; border-color: #cbe4d8; }
+    .pill.bad { background: var(--bad-soft); color: #9a3722; border-color: #f0d2c9; }
+    .pill.neutral { background: #f3f1ec; color: var(--ink-soft); }
+
+    /* KPI grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .kpi-card { padding: 26px 26px 24px; position: relative; overflow: hidden; }
+    .kpi-card::after {
+      content: ''; position: absolute; top: 0; right: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent, var(--terracotta)), transparent 78%);
+    }
+    .kpi-label { color: var(--ink-soft); display: block; margin-bottom: 18px; }
+    .kpi-value {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 46px; font-weight: 780;
+      line-height: 1; letter-spacing: -0.04em; color: var(--ink); margin-bottom: 8px;
+    }
+    .kpi-unit { font-size: 24px; color: var(--ink-muted); margin-left: 2px; font-weight: 650; }
+    .kpi-def { font-size: 13px; line-height: 1.72; color: var(--ink-muted); }
+    .kpi-denom {
+      margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line-light);
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-soft);
+      letter-spacing: 0.02em;
+    }
+    .secondary-strip {
+      margin-top: 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-alt);
+      overflow: hidden;
+    }
+    .sec-stat { padding: 18px 24px; border-right: 1px solid var(--line); }
+    .sec-stat:last-child { border-right: none; }
+    .sec-stat .s-num { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .sec-stat .s-lbl { font-size: 12px; color: var(--ink-muted); line-height: 1.55; margin-top: 2px; }
+    @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } .secondary-strip { grid-template-columns: repeat(2, minmax(0,1fr)); } .sec-stat:nth-child(2) { border-right: none; } .sec-stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+    @media (max-width: 620px) { .kpi-grid { grid-template-columns: 1fr; } .secondary-strip { grid-template-columns: 1fr; } .sec-stat { border-right: none; border-bottom: 1px solid var(--line); } .sec-stat:last-child { border-bottom: none; } .kpi-value { font-size: 40px; } }
+
+    /* Two-column grids */
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    @media (max-width: 1020px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Donut */
+    .donut-wrap { padding: 4px 28px 28px; display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+    .donut-svg { width: 196px; height: 196px; flex-shrink: 0; }
+    .donut-legend { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 0; }
+    .donut-legend-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--line-light); font-size: 13.5px;
+    }
+    .donut-legend-item:last-child { border-bottom: none; }
+    .dl-left { display: flex; align-items: center; gap: 10px; color: var(--ink-muted); }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .dl-val { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; color: var(--ink); font-size: 15px; letter-spacing: -0.01em; }
+    .dl-val span { font-family: 'Inter', sans-serif; font-weight: 400; font-size: 12px; color: var(--ink-soft); margin-left: 6px; }
+    .card-foot {
+      padding: 16px 28px 22px; border-top: 1px solid var(--line-light);
+      font-size: 12.5px; line-height: 1.75; color: var(--ink-soft);
+    }
+    .card-foot strong { color: var(--ink-muted); font-weight: 600; }
+
+    /* Horizontal bars */
+    .bars { padding: 0 28px 22px; }
+    .bar-row { display: grid; grid-template-columns: 148px minmax(0, 1fr) 116px; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0eee8; }
+    .bar-row:last-child { border-bottom: none; }
+    .bar-row.is-me .bar-name { color: var(--terracotta); font-weight: 650; }
+    .bar-name { font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-name .you-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--terracotta); margin-left: 5px; }
+    .bar-track { height: 12px; background: #eeece7; border-radius: 3px; overflow: hidden; display: flex; }
+    .bar-track span { display: block; height: 100%; transition: width .55s var(--ease); }
+    .bar-note { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-muted); white-space: nowrap; }
+    .stacked-key { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; font-size: 12px; color: var(--ink-muted); }
+    .stacked-key span { display: inline-flex; align-items: center; gap: 7px; }
+    .more-btn { font-size: 12.5px; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; }
+    @media (max-width: 700px) { .bar-row { grid-template-columns: 112px minmax(0,1fr) 88px; gap: 8px; } .bar-note { font-size: 9.5px; } }
+    /* Lost questions */
+    .lost-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .lost-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); border-left: 3px solid var(--terracotta);
+      padding: 26px; display: flex; flex-direction: column; gap: 16px;
+      transition: transform .28s var(--ease), box-shadow .28s var(--ease);
+    }
+    .lost-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+    .lost-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .lost-question {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 650;
+      line-height: 1.45; letter-spacing: -0.015em; color: var(--ink);
+    }
+    .lost-alts { display: flex; flex-direction: column; gap: 9px; }
+    .alt-row { display: flex; gap: 10px; font-size: 13px; line-height: 1.65; color: var(--ink-muted); }
+    .alt-rank {
+      width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0; margin-top: 2px;
+      background: #f3f1ec; color: var(--ink-muted);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    }
+    .alt-row strong { color: var(--ink); font-weight: 600; }
+    .lost-diag { padding: 14px 16px; border-radius: 8px; background: #f8f7f4; border: 1px solid var(--line-light); font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); }
+    .lost-diag p + p { margin-top: 10px; }
+    .lost-diag strong { color: var(--ink); font-weight: 600; }
+    .lost-sources { font-size: 11.5px; color: var(--ink-soft); line-height: 1.7; }
+    @media (max-width: 1020px) { .lost-list { grid-template-columns: 1fr; } }
+
+    /* Tables */
+    .table-scroll { overflow-x: auto; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th {
+      padding: 13px 20px; text-align: left; color: var(--ink-soft);
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      background: #faf9f6; border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    table.data td { padding: 14px 20px; border-bottom: 1px solid var(--line-light); vertical-align: top; line-height: 1.65; color: var(--ink-muted); }
+    table.data tr:last-child td { border-bottom: none; }
+    table.data td.strong { color: var(--ink); font-weight: 550; }
+    .type-tag { display: inline-block; padding: 3px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .04em; background: #f3f1ec; color: var(--ink-muted); }
+    .type-tag.brand { background: var(--terracotta-soft); color: #a84825; }
+    .type-tag.earned { background: var(--teal-soft); color: #1f635e; }
+    .mini-bar { height: 4px; background: #eae8e1; border-radius: 2px; margin-top: 6px; overflow: hidden; min-width: 70px; }
+    .mini-bar span { display: block; height: 100%; background: var(--teal); border-radius: 2px; }
+
+    /* Question traces */
+    .trace-actions { display: flex; gap: 10px; align-items: center; }
+    table.traces { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.traces th {
+      padding: 13px 20px; text-align: left; color: var(--ink-soft);
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500;
+      letter-spacing: .07em; text-transform: uppercase; background: #faf9f6;
+      border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    table.traces td { padding: 13px 20px; border-bottom: 1px solid var(--line-light); vertical-align: top; color: var(--ink-muted); line-height: 1.6; }
+    tr.q-row { cursor: pointer; transition: background .15s ease; }
+    tr.q-row:hover { background: #faf9f6; }
+    tr.q-row.open { background: #faf9f6; }
+    tr.q-row td.q-text { color: var(--ink); font-weight: 500; min-width: 320px; max-width: 520px; }
+    .q-chevron { display: inline-block; margin-right: 8px; color: var(--ink-soft); transition: transform .2s var(--ease); font-size: 11px; }
+    tr.q-row.open .q-chevron { transform: rotate(90deg); color: var(--terracotta); }
+    tr.detail-row td { background: #fcfcfa; padding: 0 20px 20px 48px; border-bottom: 1px solid var(--line); }
+    .trace-detail { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 28px; padding-top: 6px; }
+    .detail-label { color: var(--ink-soft); display: block; margin-bottom: 10px; }
+    .rec-list { display: flex; flex-direction: column; gap: 8px; }
+    .rec-item { display: flex; gap: 12px; font-size: 12.5px; line-height: 1.65; color: var(--ink-muted); }
+    .rec-item.is-me strong { color: var(--terracotta); }
+    .rec-pos {
+      width: 22px; height: 22px; border-radius: 5px; flex-shrink: 0; margin-top: 1px;
+      background: #f0eee8; color: var(--ink-muted);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    }
+    .rec-item.is-me .rec-pos { background: var(--terracotta-soft); color: #a84825; }
+    .rec-item strong { color: var(--ink); font-weight: 600; }
+    .src-list { display: flex; flex-direction: column; gap: 6px; }
+    .src-list a { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.5; color: var(--teal); word-break: break-all; }
+    .empty-state { padding: 42px 24px; text-align: center; color: var(--ink-muted); font-size: 14px; }
+    @media (max-width: 860px) { .trace-detail { grid-template-columns: 1fr; } tr.detail-row td { padding-left: 24px; } }
+
+    /* Fact checks & audit */
+    .stack { padding: 0 28px 24px; }
+    .fact-item, .audit-item { padding: 16px 0; border-bottom: 1px solid var(--line-light); }
+    .fact-item:last-child, .audit-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .fact-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .fact-claim { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.6; flex: 1; }
+    .fact-evidence { font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); }
+    .audit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+    .audit-check { font-size: 13.5px; font-weight: 550; color: var(--ink); line-height: 1.55; flex: 1; }
+    .audit-note { font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); }
+    .audit-summary { display: flex; gap: 10px; flex-wrap: wrap; padding: 0 28px 20px; }
+
+    /* Analysis + methodology */
+    .analysis-panel { padding: 32px 34px; border-left: 3px solid var(--teal); }
+    .analysis-panel .card-kicker { color: var(--teal); }
+    .analysis-panel p { font-size: 15px; line-height: 1.9; color: var(--ink-muted); max-width: 980px; }
+    .method-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .method-card { padding: 26px; }
+    .method-num { color: var(--terracotta); display: block; margin-bottom: 14px; }
+    .method-card h3 { font-size: 17px; margin-bottom: 10px; }
+    .method-card p { font-size: 13.5px; line-height: 1.8; color: var(--ink-muted); }
+    @media (max-width: 1020px) { .method-grid { grid-template-columns: 1fr; } }
+
+    /* Footer */
+    .footer { padding: 56px 0 0; background: #f2f0eb; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 40px; padding-bottom: 36px; border-bottom: 1px solid #d9d6ce; flex-wrap: wrap; }
+    .footer-mark-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .footer-name { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    .footer-tagline { font-size: 13.5px; line-height: 1.8; color: var(--ink-muted); max-width: 380px; }
+    .footer-links { display: flex; gap: 56px; flex-wrap: wrap; }
+    .footer-col { display: flex; flex-direction: column; gap: 10px; min-width: 170px; }
+    .footer-label { color: var(--ink-soft); margin-bottom: 6px; display: block; }
+    .footer-col a { font-size: 13.5px; color: var(--ink-muted); text-decoration: none; }
+    .footer-col a:hover { color: var(--ink); text-decoration: underline; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 16px; padding: 22px 0 36px; flex-wrap: wrap; }
+    .footer-bottom p { color: #7a7f8a; margin: 0; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 4px;
+    }
+    @media (max-width: 700px) {
+      .container, .topbar-inner, .hero-inner, .integrity-inner, .filter-inner { width: min(100% - 40px, var(--max)); }
+      .section { padding: 68px 0; }
+      .card-head { padding: 22px 22px 16px; }
+      .bars, .donut-wrap, .stack { padding-left: 22px; padding-right: 22px; }
+      .analysis-panel { padding: 26px 22px; }
+    }
+    @media print {
+      .topbar { position: static; backdrop-filter: none; }
+      .filter-bar { display: none; }
+      .hero { padding-top: 0; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .card, .lost-card { box-shadow: none; break-inside: avoid; }
+      tr.detail-row { display: table-row !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="GEO Probe visibility report">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="11" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="21" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="16" cy="21" r="7.5" stroke="#D96B43" stroke-width="1.2"/>
+          <circle cx="16" cy="15.5" r="1.8" fill="#14171f"/>
+        </svg>
+        <div class="brand-name">GEO Probe <span>/ Visibility Report</span></div>
+      </a>
+      <nav class="nav" aria-label="Report sections">
+        <a class="nav-link" href="#overview">Overview</a>
+        <a class="nav-link" href="#share-of-voice">Share of voice</a>
+        <a class="nav-link" href="#lost">Opportunities</a>
+        <a class="nav-link" href="#traces">Question traces</a>
+        <a class="nav-link" href="#methodology">Methodology</a>
+        <a class="nav-cta" href="/">Run your own probe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-kicker mono">
+          <span class="kicker-line"></span>
+          <span>AI Visibility Report</span>
+          <span style="color:#c9c5bc;">/</span>
+          <span>Brand-Blind Probe</span>
+        </div>
+        <h1 id="heroTitle">Flipkart <span class="soft">in AI search.</span></h1>
+        <p class="hero-lead" id="heroLead"></p>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 580 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architectural geometric composition of AI recommendation visibility">
+          <defs>
+            <linearGradient id="skyG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e8f4f8" stop-opacity=".9"/>
+              <stop offset="100%" stop-color="#fdf6e9" stop-opacity=".9"/>
+            </linearGradient>
+            <pattern id="gridP" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#dcd9d0" stroke-width=".6" opacity=".55"/>
+            </pattern>
+          </defs>
+          <rect x="36" y="34" width="508" height="344" fill="url(#skyG)"/>
+          <rect x="36" y="34" width="508" height="344" fill="url(#gridP)"/>
+          <rect x="36" y="34" width="508" height="344" fill="none" stroke="#d9d6ce" stroke-width="1"/>
+          <path d="M 36 276 C 150 276, 210 150, 330 150 C 420 150, 470 214, 544 214" fill="none" stroke="#cfcac0" stroke-width="1" stroke-dasharray="5 5"/>
+          <circle cx="262" cy="212" r="112" fill="none" stroke="#14171f" stroke-width="1" opacity=".7"/>
+          <circle cx="332" cy="198" r="82" fill="none" stroke="#d96b43" stroke-width="1.2"/>
+          <circle cx="332" cy="198" r="82" fill="#d96b43" opacity=".035"/>
+          <circle cx="298" cy="252" r="52" fill="none" stroke="#2a7b76" stroke-width="1"/>
+          <circle cx="298" cy="252" r="52" fill="#2a7b76" opacity=".04"/>
+          <circle cx="312" cy="218" r="4.5" fill="#d96b43"/>
+          <circle cx="312" cy="218" r="12" fill="none" stroke="#d96b43" stroke-width=".8" opacity=".5"/>
+          <line x1="132" y1="34" x2="132" y2="378" stroke="#d9d6ce" stroke-width=".8"/>
+          <line x1="448" y1="34" x2="448" y2="378" stroke="#d9d6ce" stroke-width=".8"/>
+          <line x1="36" y1="128" x2="544" y2="128" stroke="#d9d6ce" stroke-width=".8"/>
+          <g transform="translate(420, 282)">
+            <path d="M0 18 L44 0 L88 18 L44 36 Z" fill="#ffffff" stroke="#d9d6ce" stroke-width=".8"/>
+            <path d="M0 18 L0 44 L44 62 L44 36 Z" fill="#f3f1ec" stroke="#d9d6ce" stroke-width=".8"/>
+            <path d="M44 36 L44 62 L88 44 L88 18 Z" fill="#ebe8e1" stroke="#d9d6ce" stroke-width=".8"/>
+          </g>
+          <g stroke="#b8b4aa" stroke-width=".7" fill="none">
+            <line x1="178" y1="150" x2="262" y2="212"/>
+            <line x1="206" y1="288" x2="262" y2="212"/>
+            <line x1="404" y1="150" x2="332" y2="198"/>
+            <line x1="430" y1="270" x2="332" y2="198"/>
+            <line x1="262" y1="212" x2="312" y2="218"/>
+          </g>
+          <g fill="#14171f"><circle cx="178" cy="150" r="2.4"/><circle cx="206" cy="288" r="2.4"/><circle cx="404" cy="150" r="2.4"/><circle cx="430" cy="270" r="2.4"/></g>
+          <text x="56" y="60" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#7a8191" letter-spacing="1.4">BLIND QUESTION SET</text>
+          <text x="360" y="60" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#d96b43" letter-spacing="1.4">BRAND SIGNALS</text>
+          <text x="290" y="334" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#2a7b76" letter-spacing="1.4">CITED SOURCES</text>
+          <path d="M36 50 L36 34 L52 34 M520 34 L544 34 L544 50 M36 362 L36 378 L52 378 M520 378 L544 378 L544 362" fill="none" stroke="#14171f" stroke-width="1"/>
+        </svg>
+        <div class="visual-tag tag-1">
+          <span class="t-label mono">Appearance rate</span>
+          <span class="t-value" id="tagAppearance">24%</span>
+          <span class="t-sub">7 of 29 named answers</span>
+        </div>
+        <div class="visual-tag tag-2">
+          <span class="t-label mono">Share of voice</span>
+          <span class="t-value" id="tagSov">4%</span>
+          <span class="t-sub">7 of 161 brand mentions</span>
+        </div>
+        <div class="visual-tag tag-3">
+          <span class="t-label mono">Questions tested</span>
+          <span class="t-value">36</span>
+          <span class="t-sub">Full scope &middot; ChatGPT</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Integrity banner -->
+  <div class="integrity-banner">
+    <div class="integrity-inner">
+      <div class="integrity-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </div>
+      <div class="integrity-body">
+        <span class="mono">Methodology notice</span>
+        <strong>One engine, one run. A visibility measure, not a ranking guarantee.</strong> Answers and citations are self-reported by the connected AI and were not independently verified with an individual web search for every question. Treat this dataset as a structured experiment, not a certified benchmark.
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar" role="region" aria-label="Report filters">
+    <div class="filter-inner">
+      <span class="filter-label mono">Filter</span>
+      <select class="control" id="filterIntent" aria-label="Filter by buying stage">
+        <option value="">All buying stages</option>
+        <option value="informational">Informational</option>
+        <option value="consideration">Consideration</option>
+        <option value="transactional">Transactional</option>
+      </select>
+      <select class="control" id="filterProduct" aria-label="Filter by product">
+        <option value="">All products</option>
+      </select>
+      <input class="filter-search" id="filterSearch" type="search" placeholder="Search questions or recommendations…" aria-label="Search questions">
+      <button type="button" class="filter-reset" id="filterReset">Reset</button>
+      <span class="filter-status mono" id="filterStatus"></span>
+    </div>
+  </div>
+  <!-- Overview -->
+  <section class="section" id="overview">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>01</span><span class="section-label">Overview</span></div>
+          <h2>How often does AI recommend Flipkart?</h2>
+          <p class="lead">Four metrics, each with an explicit definition and denominator. No arbitrary composite score. Filters above recalculate every figure live.</p>
+        </div>
+      </div>
+      <div class="kpi-grid reveal" id="kpiGrid"></div>
+      <div class="secondary-strip reveal" id="secondaryStrip"></div>
+    </div>
+  </section>
+
+  <!-- Distribution & Share of voice -->
+  <section class="section section-alt" id="share-of-voice">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>02</span><span class="section-label">Recommendation share</span></div>
+          <h2>Where you appear, and who appears instead.</h2>
+          <p class="lead">Appearance distribution across named-answer questions, followed by brand share of recommendation slots.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Appearance distribution</span><h3> Presence in named answers</h3></div>
+            <span class="pill neutral" id="donutDenom"></span>
+          </div>
+          <div class="donut-wrap" id="donutWrap"></div>
+          <div class="card-foot" id="donutFoot"></div>
+        </div>
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Share of voice</span><h3>Who gets recommended</h3></div>
+            <span class="pill neutral">Recommendation slots</span>
+          </div>
+          <div class="bars" id="sovBars"></div>
+          <div class="card-foot"><strong>Definition:</strong> Share of total brand recommendation slots across answers that named at least one brand. A slot counts each brand mention in order, not questions with a mention and not weighted positions.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Intent & Source mix -->
+  <section class="section" id="intent">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>03</span><span class="section-label">Intent &amp; sources</span></div>
+          <h2>Which buying stages and sources matter?</h2>
+          <p class="lead">Brand appearance by buying stage, and the classification of cited domains across stages.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Intent breakdown</span><h3>Appearance by buying stage</h3></div>
+          </div>
+          <div class="bars" id="intentBars"></div>
+          <div class="card-foot">Small groups should be read as directional hints, not stable rates. A single run on one engine cannot establish a trend.</div>
+        </div>
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Source mix by intent</span><h3>What the AI cites</h3></div>
+          </div>
+          <div class="bars" id="mixBars"></div>
+          <div class="card-foot" id="mixFoot"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lost questions -->
+  <section class="section section-alt" id="lost">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>04</span><span class="section-label">Where you are losing</span></div>
+          <h2>High-intent gaps worth fixing first.</h2>
+          <p class="lead">Questions where the brand was absent or ranked below the top three, with recommended alternatives, cited domains, and site-level diagnosis.</p>
+        </div>
+      </div>
+      <div class="lost-list reveal" id="lostList"></div>
+    </div>
+  </section>
+
+  <!-- Cited domains + analysis -->
+  <section class="section" id="domains">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>05</span><span class="section-label">Cited domains</span></div>
+          <h2>Which sites the AI relies on.</h2>
+          <p class="lead">Top cited domains across the filtered question set, with source classification and co-occurrence with brand appearances.</p>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="card-head">
+          <div><span class="card-kicker mono">Domain evidence</span><h3>Most-cited sites</h3></div>
+          <span class="pill neutral" id="domainCount"></span>
+        </div>
+        <div class="table-scroll" id="domainTable"></div>
+        <div class="card-foot" id="domainFoot"></div>
+      </div>
+      <div class="card analysis-panel reveal" style="margin-top:20px;" id="analysisCard">
+        <span class="card-kicker mono">Diagnosis summary</span>
+        <h3 style="margin-bottom:14px;">What the evidence suggests</h3>
+        <p id="analysisText"></p>
+      </div>
+    </div>
+  </section>
+  <!-- Question traces -->
+  <section class="section section-alt" id="traces">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>06</span><span class="section-label">Question traces</span></div>
+          <h2>Every question, fully inspectable.</h2>
+          <p class="lead">Select any row to see the ordered recommendations, stated reasons, search status, brand position, and the actual source URLs recorded for that answer.</p>
+        </div>
+        <div class="trace-actions">
+          <button type="button" class="btn btn-secondary" id="expandAll">Expand all</button>
+          <button type="button" class="btn btn-secondary" id="collapseAll">Collapse all</button>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="table-scroll" id="traceTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fact checks & site checklist -->
+  <section class="section" id="diagnosis">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>07</span><span class="section-label">Diagnosis</span></div>
+          <h2>Claim checks and site audit.</h2>
+          <p class="lead">Asked separately after the neutral questions. Verdicts compare AI-generated claims with what was actually inspected on the website.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Fact checks</span><h3>What the AI says about you</h3><p class="card-sub" style="margin-top:8px;">Not affected by report filters.</p></div>
+            <span class="pill neutral" id="factCount"></span>
+          </div>
+          <div class="stack" id="factList"></div>
+        </div>
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Site checklist</span><h3>Observed signals &amp; unverified items</h3><p class="card-sub" style="margin-top:8px;">Common good practice, not a proven ranking predictor. Unchecked items are never counted as failures.</p></div>
+          </div>
+          <div class="audit-summary" id="auditSummary"></div>
+          <div class="stack" id="auditList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section class="section section-alt" id="methodology">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>08</span><span class="section-label">Methodology &amp; limitations</span></div>
+          <h2>How this report was built, and what it cannot prove.</h2>
+          <p class="lead">A structured experiment with transparent limits. Every number is tied to the submitted answer dataset.</p>
+        </div>
+      </div>
+      <div class="method-grid reveal" id="methodGrid"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-mark-row">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="11" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+            <circle cx="21" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+            <circle cx="16" cy="21" r="7.5" stroke="#D96B43" stroke-width="1.2"/>
+            <circle cx="16" cy="15.5" r="1.8" fill="#14171f"/>
+          </svg>
+          <span class="footer-name">GEO Probe</span>
+        </div>
+        <p class="footer-tagline">A structured research and diagnosis product for brand visibility in AI-generated recommendations. Evidence over manufactured metrics.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <span class="footer-label mono">This project</span>
+          <a href="/">Get free access</a>
+          <a href="/handoff.html">v2 handoff report</a>
+          <a href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label mono">Report</span>
+          <a href="#overview">Overview</a>
+          <a href="#traces">Question traces</a>
+          <a href="#methodology">Methodology</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="mono">GEO Probe / Visibility Probe MCP &middot; Generated from probe data</p>
+      <p class="mono">No Run Code or private credentials included</p>
+    </div>
+  </footer>
+
+  <script id="report-data" type="application/json">{"sample":false,"run_date":"2026-12-16T19:20:26.169Z","engine":"ChatGPT","size":"full","business":{"name":"Flipkart","domain":"flipkart.com","summary":"Indian e-commerce marketplace selling mobile phones and consumer electronics across mass-market to premium price segments.","aliases":["Flipkart"],"products":["Smartphones","Laptops","Tablets","Televisions","Audio","Wearables","Electronics retail"],"buyers":["Indian online electronics shoppers","Students","Working professionals","Gamers","Consumers comparing prices, exchange offers and warranties"],"market":"India","price_band":"Mass-market to premium; varies by product category"},"brand_domains":["flipkart.com","amazon.in","croma.com","reliancedigital.in","vijaysales.com","tatacliq.com"],"social_domains":["reddit.com","youtube.com","quora.com"],"questions":[{"id":"q01","intent":"informational","product":"Smartphones","text":"What should I look for when buying a smartphone in India in 2027?","searched":true,"recommendations":[],"sources":["https://www.91mobiles.com/reviews/best-phones-in-india/","https://www.gadgets360.com/mobiles/features/best-phones-long-term-use-in-india-apple-iphone-17-google-pixel-10a-12098016"],"rank":null},{"id":"q02","intent":"informational","product":"Smartphones","text":"Which smartphone brands offer the best camera quality under ₹30,000?","searched":true,"recommendations":[{"brand":"Realme","product":"Realme P4 Power","reason":"Strong overall camera performance in the under-₹30,000 category."},{"brand":"Nothing","product":"Nothing Phone (3a) Pro","reason":"Useful 3x periscope zoom and strong main-camera/selfie performance."},{"brand":"Samsung","product":"Samsung Galaxy F70 Pro","reason":"Reliable everyday camera with OIS and an ultrawide camera."},{"brand":"Motorola","product":"Motorola Edge 60 Pro","reason":"Versatile main, ultrawide and telephoto camera system when available within budget."},{"brand":"Vivo","product":"Vivo T4 Pro","reason":"Portrait and native 3x zoom option; verify current stock and price."},{"brand":"Redmi","product":"Redmi Note 15","reason":"Good daylight detail and crop-based zoom."},{"brand":"iQOO","product":"iQOO Z11x","reason":"Low-light camera option in one current expert shortlist."},{"brand":"Tecno","product":"Tecno POVA 8","reason":"Selfie-focused option."},{"brand":"POCO","product":"POCO X7 Pro","reason":"Better fit when gaming performance matters alongside camera needs."}],"sources":["https://www.91mobiles.com/reviews/best-camera-phones-under-rs-30000/","https://gadgetsnow.indiatimes.com/best-products/smartphone/best-camera-mobile-phones-under-30000","https://www.xpertpick.com/mobiles/features/best-camera-phones-under-rs-30000-india/","https://www.91mobiles.com/list-of-phones/top-10-camera-mobiles-below-30000-in-india","https://www.gadgets360.com/mobiles/features/best-camera-phones-in-india-under-rs-30000-samsung-galaxy-f70-pro-5g-motorola-edge-70-fusion-12028297/"],"rank":null},{"id":"q03","intent":"informational","product":"Smartphones","text":"What are the differences between AMOLED and OLED displays when buying a phone?","searched":true,"recommendations":[],"sources":["https://www.gadgets360.com/mobiles/features/amoled-vs-oled-vs-lcd-phone-displays-explained-11936865","https://www.androidauthority.com/display-technology-lcd-oled-led-3030739/","https://gadgetsnow.indiatimes.com/faqs/amoled-vs-oled-vs-lcd-smartphone-displays-explained-and-which-one-is-actually-better/articleshow/135816175.cms"],"rank":null},{"id":"q04","intent":"informational","product":"Laptops","text":"Which laptop specifications matter most for coding and software development?","searched":true,"recommendations":[],"sources":["https://techlude.com/what-makes-a-laptop-good-for-coding/","https://students.iitmandi.ac.in/deanstudents/files/Laptop%20Buying%20Guide%202025-26.pdf","https://www.usm.edu/computing-sciences-computer-engineering/_files/laptop-configuration-rem.pdf"],"rank":null},{"id":"q05","intent":"informational","product":"Laptops","text":"What is the difference between Intel Core Ultra and AMD Ryzen processors for everyday laptop use?","searched":true,"recommendations":[{"brand":"Intel","product":"Core Ultra laptop processors","reason":"Worth prioritising in efficient thin-and-light laptops and systems where Thunderbolt or vPro support matters."},{"brand":"AMD","product":"Ryzen / Ryzen AI laptop processors","reason":"Often compelling for multi-core performance, integrated graphics and value."}],"sources":["https://www.highergear.com/intel-core-ultra-vs-amd-ryzen/","https://www.tomshardware.com/laptops/testing-laptops-on-battery-life-and-ac-power-comparing-intel-qualcomm-apple-and-amd"],"rank":null},{"id":"q06","intent":"informational","product":"Tablets","text":"Which tablets are best for students taking handwritten notes and attending online classes?","searched":true,"recommendations":[{"brand":"Xiaomi","product":"Xiaomi Pad 8","reason":"Strong overall note-taking and PDF-reading option with a page-friendly display."},{"brand":"Motorola","product":"Moto Pad 70 Pro","reason":"Large 13-inch display and pen included for long classes and reading."},{"brand":"Samsung","product":"Galaxy Tab S10 Lite","reason":"S Pen included and well suited to handwritten notes."},{"brand":"Apple","product":"iPad A16 / 11th-generation iPad","reason":"Good note-taking app ecosystem; Apple Pencil compatibility and extra accessory cost need checking."},{"brand":"Redmi","product":"Redmi Pad 2","reason":"Budget-friendly study and lecture option; stylus may be an additional purchase."},{"brand":"Lenovo","product":"Idea Tab Plus / Idea Tab","reason":"Student-oriented options with pen bundles and, on some models, mobile connectivity."},{"brand":"OnePlus","product":"OnePlus Pad Go 2","reason":"Large display, stylus support and multitasking features for study."}],"sources":["https://www.geekman.in/best-tablet-for-students-with-pen/","https://www.gadgets360.com/tablets/features/best-tablets-for-students-in-india-oneplus-pad-go-2-xiaomi-pad-8-redmi-pad-2-pro-ipad-and-more-11921629","https://www.itechguides.com/best-tablets-for-students-in-india-october-2026-how-to-choose/","https://www.hindustantimes.com/technology/best-tablets-for-students-attending-online-classes-top-picks-with-sharp-displays-long-battery-life-and-performance-101786427662432.html"],"rank":null},{"id":"q07","intent":"informational","product":"Televisions","text":"What should I consider before buying a 55-inch 4K smart TV in India?","searched":true,"recommendations":[],"sources":["https://reshguide.dpdns.org/en/guides/smart-tvs-55-inch-4k-buying-guide-india/","https://www.itechguides.com/how-to-choose-a-tv-by-the-specs-youll-actually-use/","https://www.dolby.com/en-gb/experience/home-entertainment/articles/how-to-choose-the-right-tv-for-your-living-room/"],"rank":null},{"id":"q08","intent":"informational","product":"Audio","text":"Which wireless earbuds offer the best combination of ANC and sound quality?","searched":true,"recommendations":[{"brand":"Sony","product":"WF-1000XM6","reason":"Best all-round premium mix of strong ANC and detailed sound."},{"brand":"Bose","product":"QuietComfort Ultra Earbuds (2nd Gen)","reason":"Excellent choice when maximum noise cancellation is the priority."},{"brand":"OnePlus","product":"Buds 4 / Nord Buds 4 Pro","reason":"Strong ANC value, especially in the mid-range."},{"brand":"Samsung","product":"Galaxy Buds4 Pro","reason":"Strong premium option, particularly with Samsung Galaxy phones."},{"brand":"EarFun","product":"Air Pro 4+","reason":"Good sound and broad codec support for the price."},{"brand":"Sennheiser","product":"Momentum True Wireless 5","reason":"Sound-focused premium alternative."},{"brand":"Apple","product":"AirPods Pro 3","reason":"Strong option for iPhone users seeking good ANC and seamless integration."}],"sources":["https://goodgearlabs.in/articles/best-anc-earbuds-india/","https://www.soundguys.com/best-wireless-earbuds-2-14313/","https://www.whathifi.com/best-buys/best-noise-cancelling-earbuds-the-true-wireless-way-to-cut-out-background-noise","https://www.geekman.in/best-earbuds-in-india/","https://www.rtings.com/headphones/reviews/best/noise-cancelling-earbuds"],"rank":null},{"id":"q09","intent":"informational","product":"Televisions","text":"What should buyers know about OLED versus QLED televisions?","searched":true,"recommendations":[],"sources":["https://www.rtings.com/tv/learn/qled-vs-oled","https://blog.bestbuy.ca/wp-content/uploads/2022/11/TV-Buying-Guide-Quick-Reference-Handout.pdf"],"rank":null},{"id":"q10","intent":"informational","product":"Wearables","text":"Which smartwatch features are genuinely useful for everyday fitness tracking?","searched":true,"recommendations":[],"sources":["https://www.consumerreports.org/electronics-computers/smartwatches-fitness-trackers/buying-guide/","https://dealsbasket.in/guides/how-to-choose-smartwatch-fitness-tracking","https://www.producthunter.in/wearables/wearables-buying-guide-india"],"rank":null},{"id":"q11","intent":"informational","product":"Smartphones","text":"How do fast charging technologies differ across smartphone brands?","searched":true,"recommendations":[{"brand":"Apple","product":"USB Power Delivery fast charging","reason":"Uses USB-PD; a reputable standards-compliant charger is generally interoperable."},{"brand":"Samsung","product":"Super Fast Charging (USB-PD PPS)","reason":"Requires a PPS-capable USB-PD charger for its fastest supported charging."},{"brand":"Google","product":"Pixel USB-PD PPS charging","reason":"PPS support can provide the fastest supported Pixel charging."},{"brand":"OnePlus","product":"SUPERVOOC","reason":"Proprietary high-speed charging generally needs the matching adapter and cable."},{"brand":"OPPO","product":"SUPERVOOC","reason":"Proprietary high-speed charging generally needs the matching adapter and cable."},{"brand":"realme","product":"SUPERVOOC","reason":"Proprietary high-speed charging generally needs the matching adapter and cable."},{"brand":"Xiaomi","product":"HyperCharge","reason":"Peak speeds generally require Xiaomi-compatible charging hardware."},{"brand":"Motorola","product":"TurboPower","reason":"Charging support and peak speed vary by model and charger."},{"brand":"Qualcomm","product":"Quick Charge","reason":"A charging protocol used by some Android phones; compatibility depends on the device."}],"sources":["https://www.phonearena.com/news/Phones-fast-charging-speeds-comparison_id125026","https://hdmlstore.com/en/guides/phone-fast-charging-pd-pps","https://techlude.com/fast-charging-explained/","https://www.androidauthority.com/fast-charging-explained-2-889780/"],"rank":null},{"id":"q12","intent":"informational","product":"Electronics retail","text":"What should buyers check when purchasing electronics online to avoid warranty and authenticity issues?","searched":true,"recommendations":[],"sources":["https://consumerhelpline.gov.in/ncd2016/microsite/faqs/FAQse_commerce.pdf","https://consumeraffairs.nic.in/sites/default/files/file-uploads/latestnews/Guidelines%20on%20e-Commerce.pdf","https://cercenvis.nic.in/PDF/Avoid%20counterfeit.pdf"],"rank":null},{"id":"q13","intent":"consideration","product":"Smartphones","text":"Which are the best smartphones under ₹20,000 in India for gaming and battery life?","searched":true,"recommendations":[{"brand":"Infinix","product":"GT 30 5G+","reason":"Gaming-focused hardware, cooling and 5,500mAh battery within budget."},{"brand":"realme","product":"P3 5G","reason":"Strong gaming value with a 6,000mAh battery and capable chipset."},{"brand":"vivo","product":"T4x 5G","reason":"Large 6,500mAh battery and solid mid-range performance."},{"brand":"POCO","product":"X7 5G","reason":"Good performance and AMOLED display for the price."},{"brand":"iQOO","product":"Z10x 5G","reason":"Good gaming/battery value in the budget segment."},{"brand":"CMF","product":"Phone 2 Pro","reason":"Balanced option with AMOLED display and capable chipset."}],"sources":["https://latestpricelistindia.in/best-gaming-phone-under-20000-in-india-december-2026/","https://www.91mobiles.com/list-of-phones/gaming-phones-under-20000","https://www.91mobiles.com/reviews/best-phones-in-india/"],"rank":null},{"id":"q14","intent":"consideration","product":"Smartphones","text":"What are the best camera phones under ₹40,000?","searched":true,"recommendations":[{"brand":"Motorola","product":"Edge 70 Pro","reason":"Strongest overall camera package in multiple tested shortlists."},{"brand":"Tecno","product":"Camon 50 Ultra","reason":"Strong portrait and selfie system with telephoto versatility."},{"brand":"Redmi","product":"Note 15 Pro+","reason":"High-detail daylight photography from a stabilised 200MP main camera."},{"brand":"Nothing","product":"Phone 4(a)","reason":"Good value with a dedicated telephoto camera."},{"brand":"Infinix","product":"Note 60 Pro","reason":"Low-light camera strength in lab scoring."},{"brand":"Vivo","product":"T5 Pro","reason":"Strong low-light option and large battery."}],"sources":["https://www.91mobiles.com/list-of-phones/top-10-camera-mobiles-below-40000-in-india","https://www.xpertpick.com/mobiles/features/best-camera-phones-under-rs-40000-india/","https://www.91mobiles.com/reviews/best-camera-phones-under-40000/","https://www.findbestphones.com/best/camera-phones/under-40000/","https://www.gadgets360.com/mobiles/features/love-photography-these-are-the-best-camera-phones-under-rs-40000-right-now-11900040"],"rank":null},{"id":"q15","intent":"consideration","product":"Smartphones","text":"Which premium Android phones offer the best value between ₹50,000 and ₹80,000?","searched":true,"recommendations":[{"brand":"Motorola","product":"Signature","reason":"Strong all-round premium Android value, display and performance."},{"brand":"Samsung","product":"Galaxy S25 / Galaxy S26 FE","reason":"Polished software, premium build and long support; compare live pricing."},{"brand":"Xiaomi","product":"17T","reason":"Strong all-round value with capable cameras and battery life."},{"brand":"OPPO","product":"Find X9s","reason":"Camera-focused premium option with refined everyday performance."},{"brand":"iQOO","product":"15","reason":"High-end performance and strong hardware within the upper end of the budget."},{"brand":"Google","product":"Pixel 10a","reason":"Clean Android experience and long software support, though performance/value trade-offs should be checked."}],"sources":["https://www.digit.in/mobiles/best-phones-under-80000.html","https://www.gadgets360.com/mobiles/best-mobile-phones-under-80000","https://www.91mobiles.com/reviews/top-reviewed-phones-apr-jun-2026-best-picks/","https://www.findbestphones.com/best/stock-android-phones/under-80000/","https://www.91mobiles.com/reviews/best-phones-in-india/"],"rank":null},{"id":"q16","intent":"consideration","product":"Laptops","text":"Which laptops under ₹60,000 are best for college students?","searched":true,"recommendations":[{"brand":"Acer","product":"Aspire 3 A324-53","reason":"Strong student value in a tested under-₹60,000 shortlist."},{"brand":"Lenovo","product":"ThinkBook 16 Gen 7","reason":"Good productivity laptop with a larger display and business-oriented build."},{"brand":"Acer","product":"Aspire Go 14","reason":"Good value with 16GB RAM and 512GB SSD in a current price guide."},{"brand":"ASUS","product":"Vivobook 16","reason":"Large display and capable processor for assignments and multitasking."},{"brand":"Samsung","product":"Galaxy Book 4","reason":"Good general student configuration with 16GB RAM and 512GB SSD."}],"sources":["https://www.91mobiles.com/reviews/best-laptops-for-students-in-india-expert-picks/amp/","https://www.unfilteredgadgets.com/blog/best-laptop-under-60000-in-india","https://www.reliancedigital.in/c/resource-center/bg/best-laptops-under-60000","https://www.hindustantimes.com/technology/10-student-friendly-laptops-under-rs-60-000-to-make-studies-easier-in-2026-101770615850726.html"],"rank":null},{"id":"q17","intent":"consideration","product":"Laptops","text":"What are the best laptops under ₹1 lakh for programming and productivity?","searched":true,"recommendations":[{"brand":"HP","product":"OmniBook 3 Ryzen AI","reason":"Good coding/productivity balance with expandable memory in the cited guide."},{"brand":"ASUS","product":"Vivobook 16 Core Ultra 5","reason":"Strong Windows x86 option with a roomy 16-inch display."},{"brand":"Apple","product":"MacBook Air 13 M4","reason":"Excellent battery and a strong fit for web/full-stack development if macOS suits the toolchain."},{"brand":"Lenovo","product":"ThinkBook 16 Core Ultra 9","reason":"Expandable RAM and storage and a large coding workspace."},{"brand":"Dell","product":"15 D15260","reason":"Good general-purpose productivity pick with 16GB RAM and 1TB SSD."},{"brand":"Acer","product":"Swift Neo OLED","reason":"Good productivity-focused option with OLED display and 16GB RAM."}],"sources":["https://gadgetsnow.indiatimes.com/laptops-pc/best-laptops-for-coding-in-2027-top-picks-available-in-india/articleshow/136783387.cms","https://www.91mobiles.com/reviews/best-laptops-under-rs-100000-in-india/","https://www.geekman.in/best-laptops-under-1-lakh-in-india/","https://www.gadgetsnow.indiatimes.com/laptops-pc/best-laptops-under-1-lakh-in-india-in-2026-top-picks-for-working-professionals/articleshow/132166470.cms"],"rank":null},{"id":"q18","intent":"consideration","product":"Tablets","text":"Which tablets under ₹35,000 are best for students and note-taking?","searched":true,"recommendations":[{"brand":"Samsung","product":"Galaxy Tab S10 Lite","reason":"Best fit for handwriting with S Pen included and long software support."},{"brand":"Lenovo","product":"Idea Tab","reason":"Budget student tablet with pen included."},{"brand":"Redmi","product":"Pad 2","reason":"Affordable option for PDFs and lectures; add the compatible pen if handwritten notes matter."},{"brand":"Apple","product":"iPad A16","reason":"Strong note-taking app ecosystem, but Pencil is an additional cost."}],"sources":["https://www.geekman.in/best-tablet-for-students-with-pen/","https://www.gadgets360.com/tablets/features/best-tablets-for-students-in-india-oneplus-pad-go-2-xiaomi-pad-8-redmi-pad-2-pro-ipad-and-more-11921629","https://www.itechguides.com/best-tablets-for-students-in-india-october-2026-how-to-choose/"],"rank":null},{"id":"q19","intent":"consideration","product":"Televisions","text":"Which 55-inch 4K smart TVs offer the best value under ₹50,000?","searched":true,"recommendations":[{"brand":"TCL","product":"55T6D QLED","reason":"Strong value proposition with QLED, Google TV and Dolby Vision/Atmos."},{"brand":"Xiaomi","product":"55-inch FX Pro QLED","reason":"Feature-rich 4K QLED option at a competitive price."},{"brand":"Hisense","product":"55E75Q / E6N","reason":"Competitive QLED or 4K value options with good feature sets."},{"brand":"Samsung","product":"55-inch Crystal UHD 4K Vision AI","reason":"Mainstream brand, software support and broad service presence."},{"brand":"Philips","product":"55-inch 8100 QLED","reason":"Good feature-rich alternative in the upper end of the budget."},{"brand":"Vu","product":"55-inch Vibe QLED","reason":"Strong built-in audio if speakers are a priority."}],"sources":["https://www.gadgets360.com/tv/55-inch-smart-tv-under-50000","https://www.hindustantimes.com/technology/want-a-bigger-screen-without-overspending-these-55-inch-smart-tvs-are-worth-considering-101797325870628.html","https://www.couponpe.com/in/journal/best-tv-under-50000-bbd-2026","https://sync8.in/blogs/best-55-inch-tvs-under-50000"],"rank":null},{"id":"q20","intent":"consideration","product":"Audio","text":"What are the best noise-cancelling wireless headphones under ₹10,000?","searched":true,"recommendations":[{"brand":"Sony","product":"WH-CH720N","reason":"Balanced sound, effective ANC and a light over-ear design."},{"brand":"JBL","product":"Tune 770NC","reason":"Strong battery life and app-based sound customisation."},{"brand":"Soundcore","product":"Anker Soundcore Q20i","reason":"Good feature-to-price ratio with ANC and EQ controls."},{"brand":"Noise","product":"Noise Two / ANC headphone options","reason":"Budget alternative if price is the main constraint."},{"brand":"boAt","product":"Nirvana series ANC headphones","reason":"Affordable option with long claimed battery life; compare ANC quality carefully."}],"sources":["https://www.gadgets360.com/audio/features/best-noise-cancelling-headphones-under-rs-10000-in-india-soundcare-by-anker-noise-jbl-sony-boat-11875653","https://grabdeals.in/articles/best-noise-cancelling-headphones-under-10000/"],"rank":null},{"id":"q21","intent":"consideration","product":"Audio","text":"Which TWS earbuds under ₹5,000 have the best microphone and call quality?","searched":true,"recommendations":[{"brand":"OnePlus","product":"Nord Buds 4 Pro","reason":"Strongest call-focused pick in a recent under-₹5,000 comparison, with six microphones and AI call processing."},{"brand":"OPPO","product":"Enco Air5 Pro","reason":"Good mic specifications and call noise reduction."},{"brand":"realme","product":"Buds Air 8 / Buds Air 7 Pro","reason":"Six-mic ENC configurations and a strong overall feature set."},{"brand":"CMF","product":"Buds Pro 2","reason":"Call-oriented budget alternative."},{"brand":"GoBoult","product":"Tenet","reason":"Four-microphone ENC call setup at a low price."}],"sources":["https://nerdspec.in/articles/best-earbuds-under-rs-5000-in-india-guide","https://techypathshala.com/best-earbuds-under-5000/","https://www.gadgets360.com/audio/features/best-tws-earbuds-under-rs-5000-in-india-11512891","https://kharidosahi.in/best-earbuds-under-5000/"],"rank":null},{"id":"q22","intent":"consideration","product":"Wearables","text":"Which smartwatches under ₹10,000 offer reliable health and fitness tracking?","searched":true,"recommendations":[{"brand":"Amazfit","product":"Bip 6","reason":"Built-in GPS, offline maps, multi-sport tracking and useful battery life."},{"brand":"CMF","product":"Watch 3 Pro","reason":"Dual-band GPS and broad sports-mode support at a competitive price."},{"brand":"Noise","product":"NoiseFit Endeavour Pro","reason":"Dual-band GPS and a broad set of health and fitness metrics."},{"brand":"Huawei","product":"Band 11 Pro","reason":"Independent GPS tracking in a fitness-band form factor."},{"brand":"boAt","product":"Valour Watch 1 GPS","reason":"Lower-cost built-in GPS option."}],"sources":["https://www.gadgets360.com/wearables/features/best-smartwatches-with-built-in-gps-under-rs-10000-noise-cmf-boat-huawei-amazfit-12314159/amp","https://www.gadgets360.com/wearables/features/best-smartwatches-under-rs-10000-in-india-amazfit-active-2-noisefit-endeavour-pro-and-more-10914394","https://www.producthunter.in/wearables/wearables-buying-guide-india"],"rank":null},{"id":"q23","intent":"consideration","product":"Electronics retail","text":"Which electronics retailers in India offer the best combination of pricing, genuine products and after-sales support?","searched":true,"recommendations":[{"brand":"Reliance Digital","reason":"Large national store network, dedicated ResQ after-sales service and online/offline pickup options."},{"brand":"Croma","reason":"Tata-backed omnichannel retailer with a large store network, broad brand range and ZipCare services."},{"brand":"Vijay Sales","reason":"Established multi-brand electronics retailer with physical stores and online shopping."},{"brand":"Amazon India","reason":"Broad selection and competitive pricing; check that the specific seller is authorised and invoice/warranty terms are clear."},{"brand":"Flipkart","reason":"Often competitive pricing and exchange offers; verify seller identity and manufacturer warranty for the exact listing."},{"brand":"Tata CLiQ","reason":"Another option to compare, with seller and warranty terms checked at product level."}],"sources":["https://www.reliancedigital.in/c/about-reliance-digital","https://www.croma.com/about-croma","https://trustadvisory.info/tra/listing_btr2026_electronics.php","https://www.sony.co.in/section/retailshops","https://www.top5india.com/guide/shopping-guide/websites-to-buy-electronics-online-in-india/"],"rank":5},{"id":"q24","intent":"consideration","product":"Electronics retail","text":"Where can I compare smartphone prices, exchange offers and bank discounts before buying online?","searched":true,"recommendations":[{"brand":"Comparison Bazaar","product":"Smartphone price comparison","reason":"Compares multiple Indian stores and shows final prices after bank offers, exchange and EMI."},{"brand":"Smartprix","product":"Mobile price comparison","reason":"Useful for comparing model variants, current prices and specifications."},{"brand":"Offer4U","product":"Mobile price comparison","reason":"Compares store prices and flags whether advertised discounts appear genuine."},{"brand":"Amazon India","reason":"Check product price, exchange eligibility and card offers at checkout."},{"brand":"Flipkart","reason":"Check exchange value, bank offers and seller details at checkout."},{"brand":"Croma","reason":"Compare online pricing and available bank promotions."},{"brand":"Reliance Digital","reason":"Compare online offers, pickup and store promotions."}],"sources":["https://comparisonbazaar.com/mobiles/smartphone","https://www.smartprix.com/mobiles/","https://offer4u.in/category/mobiles","https://www.reliancedigital.in/","https://www.croma.com/"],"rank":5},{"id":"q25","intent":"transactional","product":"Smartphones","text":"Where can I buy the latest iPhone in India with bank offers and exchange discounts?","searched":true,"recommendations":[{"brand":"Apple","product":"iPhone 18 Pro / iPhone 18 Pro Max / iPhone 17","reason":"Latest iPhone models; compare exact variant and total checkout price."},{"brand":"Vijay Sales","product":"iPhone 17","reason":"Current listing shows exchange bonus, bank offers and delivery estimates."},{"brand":"Croma","product":"iPhone range","reason":"Publishes store-specific exchange bonuses and bank offers."},{"brand":"Amazon India","product":"iPhone range","reason":"ICICI offer page lists eligible online transactions, subject to platform availability."},{"brand":"Flipkart","product":"iPhone range","reason":"ICICI offer page lists eligible online transactions, subject to platform availability."}],"sources":["https://www.icici.bank.in/offers/apple","https://www.vijaysales.com/c/iphones","https://www.croma.com/tc-apple-offers","https://www.croma.com/phones-wearables/mobile-phones/apple-iphones/c/97/"],"rank":5},{"id":"q26","intent":"transactional","product":"Smartphones","text":"Find the best online deal for a Samsung Galaxy smartphone under ₹40,000.","searched":true,"recommendations":[{"brand":"Samsung","product":"Galaxy F70 Pro","reason":"Strong price-to-feature option in a current under-₹40,000 Samsung shortlist."},{"brand":"Samsung","product":"Galaxy A56 5G","reason":"Balanced mid-range model with 120Hz AMOLED display and OIS camera."},{"brand":"Samsung","product":"Galaxy M47 5G","reason":"Alternative in the same price band with a 120Hz display."},{"brand":"Samsung","product":"Galaxy S24 FE","reason":"Older premium-tier option if a genuine in-stock offer brings it under ₹40,000."}],"sources":["https://comparisonbazaar.com/brands/smartphone/samsung/under-40000","https://gadgetsnow.indiatimes.com/best-products/smartphone/best-samsung-phones-under-40000","https://www.gadgets360.com/mobiles/samsung-phones-under-40000-in-india","https://www.mysmartprice.com/mobile/pricelist/samsung-mobile-phones-under-40000-price-list-in-india.html"],"rank":null},{"id":"q27","intent":"transactional","product":"Smartphones","text":"Where can I buy a gaming smartphone under ₹25,000 with fast delivery?","searched":true,"recommendations":[{"brand":"Reliance Digital","product":"Gaming mobiles under ₹25,000","reason":"Live collection lists models and prices; delivery or store pickup can be checked by PIN code."},{"brand":"OnePlus","product":"Nord N6 / N6x","reason":"Listed under ₹25,000 in Reliance Digital's gaming-mobiles collection."},{"brand":"realme","product":"P4x 5G","reason":"Listed under ₹25,000 in Reliance Digital's gaming-mobiles collection."},{"brand":"POCO","product":"M7 Plus 5G","reason":"Lower-cost option listed in the same collection."}],"sources":["https://www.reliancedigital.in/collection/gaming-mobiles-under-25000","https://www.91mobiles.com/list-of-phones/gaming-phones-under-20000"],"rank":null},{"id":"q28","intent":"transactional","product":"Laptops","text":"Find a reliable online retailer selling laptops under ₹60,000 with a manufacturer warranty.","searched":true,"recommendations":[{"brand":"Reliance Digital","product":"Laptops under ₹60,000","reason":"Live category listings include multiple laptops under the budget; retailer has an established service arm. Check the exact model's manufacturer warranty."},{"brand":"Vijay Sales","product":"Laptops","reason":"Lists brand warranty on product pages and offers online ordering and delivery."},{"brand":"Laptop Store India","product":"New laptops","reason":"States it is an authorised sales partner for selected brands and sells new laptops with manufacturer warranty."},{"brand":"Lenovo","product":"Official online store","reason":"Direct brand channel with an identified authorised online retailer."}],"sources":["https://www.reliancedigital.in/collection/laptops-under-rs-60000","https://www.vijaysales.com/c/laptops","https://www.laptopstoreindia.com/about","https://www.lenovo.com/in/en/lenovo-faq/","https://students.iitmandi.ac.in/deanstudents/files/Laptop%20Buying%20Guide%202025-26.pdf"],"rank":null},{"id":"q29","intent":"transactional","product":"Laptops","text":"Where can I purchase a MacBook Air in India at the best available price?","searched":true,"recommendations":[{"brand":"Apple","product":"MacBook Air M5 13-inch, 16GB/512GB","reason":"Current generation configuration compared across Indian sellers."},{"brand":"Croma","product":"MacBook Air M5 13-inch","reason":"Price-history comparison showed the lowest current listing for the matched configuration."},{"brand":"Reliance Digital","product":"MacBook Air M5 13-inch","reason":"Official retailer listing with a clear product price and model number."},{"brand":"Vijay Sales","product":"MacBook Air M5 13-inch","reason":"Current listing includes manufacturer warranty, bank offers and delivery information."},{"brand":"Flipkart","product":"MacBook Air M5 13-inch","reason":"Compare live price and seller details; may differ by configuration."},{"brand":"Amazon India","product":"MacBook Air M5 13-inch","reason":"Compare live price and seller details; may differ by configuration."}],"sources":["https://pricehistoryapp.com/product/apple-macbook-air-13-6-inch-m5-16gb-512gb-macos-ta-3327e2","https://www.reliancedigital.in/collection/apple-macbook-air-m5","https://www.vijaysales.com/c/macbooks/operating-system/buy-mac-os-macbooks","https://pricealyst.com/in/laptops/macbook-air-m5-512gb","https://comparisonbazaar.com/laptops/apple-mdhe4hn-a"],"rank":5},{"id":"q30","intent":"transactional","product":"Tablets","text":"Find the best deals on tablets with stylus support under ₹35,000.","searched":true,"recommendations":[{"brand":"Motorola","product":"Moto Pad 60 Pro","reason":"Large 12.7-inch display with Moto Pen Pro included, currently listed under ₹35,000."},{"brand":"Lenovo","product":"Idea Tab","reason":"Good-value tablet with pen support and a listed price around ₹25,000."},{"brand":"Xiaomi","product":"Redmi Pad 2 Pro","reason":"12.1-inch display and Redmi Smart Pen compatibility under ₹30,000."},{"brand":"Motorola","product":"Moto Pad 60 Neo","reason":"Affordable 11-inch option with Moto Pen included."},{"brand":"POCO","product":"Pad 5G","reason":"Large 12.1-inch tablet with Smart Pen support."},{"brand":"Acer","product":"Iconia Tab 12 5G","reason":"Large-screen tablet with stylus support, with pen availability depending on bundle."},{"brand":"OPPO","product":"Pad 5","reason":"12.1-inch option with Pencil 2R support."}],"sources":["https://thesynap.com/tablets-with-pen-under-40000/","https://thesynap.com/tablets-with-pen-under-30000/","https://dealspe.com/category/tablets/with-pen/","https://www.hindustantimes.com/technology/want-to-sketch-edit-and-create-anywhere-best-tablets-with-pen-support-to-buy-now-101782201205827.html"],"rank":null},{"id":"q31","intent":"transactional","product":"Televisions","text":"Where can I buy a 55-inch 4K smart TV with installation and warranty included?","searched":true,"recommendations":[{"brand":"Croma","product":"55-inch 4K smart TVs","reason":"Offers TV delivery and coordinates installation through the brand or service partners; confirm any installation charges and return conditions before checkout."},{"brand":"Reliance Digital","product":"55-inch 4K smart TVs","reason":"Offers ResQ TV installation as a separate service and has a national service network; verify whether installation is included in the selected TV offer."},{"brand":"TCL","product":"55-inch 4K QLED TVs","reason":"Good value options; check the model's manufacturer warranty and installation terms."},{"brand":"Xiaomi","product":"55-inch 4K QLED TVs","reason":"Competitive pricing and listed free installation/demo on eligible models; confirm eligibility and timing."},{"brand":"Samsung","product":"55-inch 4K smart TVs","reason":"Established service network and broad availability through large-format retailers."}],"sources":["https://www.croma.com/terms-of-use","https://www.croma.com/cancellation-and-return","https://www.reliancedigital.in/product/resq-installation-service-for-tv-l3wz78","https://www.reliancedigital.in/page/tv-wall-mount-offer-terms-and-conditions-aug-2024","https://media.croma.com/image/upload/v1721657169/Croma%20Assets/Computers%20Peripherals/Monitor/User%20Manual/242861_User%20Manual.pdf"],"rank":null},{"id":"q32","intent":"transactional","product":"Audio","text":"Find the best online prices for Sony or Bose noise-cancelling headphones in India.","searched":true,"recommendations":[{"brand":"Sony","product":"WH-1000XM6","reason":"Strongest overall ANC and premium sound; current lowest observed listings vary by seller."},{"brand":"Bose","product":"QuietComfort Ultra Headphones (2nd Gen)","reason":"Excellent ANC and comfort, particularly for long flights."},{"brand":"Sony","product":"WH-1000XM5","reason":"Previous-generation flagship that can offer better value at a discount."},{"brand":"Sony","product":"WH-CH720N","reason":"Lower-cost ANC alternative if flagship pricing is too high."}],"sources":["https://www.geekman.in/best-noise-cancelling-headphones-india/","https://goodgearlabs.in/articles/best-noise-cancelling-headphones-india/","https://comparisonbazaar.com/speakers-headphones/sony-wh-1000xm6-wireless-noise-canceling-headphones","https://www.geekman.in/headphones/sony/","https://www.vijaysales.com/c/headphones/brand/buy-sony-headphones?brand=Sony"],"rank":null},{"id":"q33","intent":"transactional","product":"Audio","text":"Where can I buy wireless earbuds under ₹5,000 with easy returns?","searched":true,"recommendations":[{"brand":"OnePlus","product":"Nord Buds 4 Pro","reason":"Strong under-₹5,000 option; check the exact listing's replacement window and seller."},{"brand":"OPPO","product":"Enco Air5 Pro","reason":"Good all-round sound, ANC and call features under the budget."},{"brand":"realme","product":"Buds Air 8","reason":"Feature-rich option with ANC and a competitive price."},{"brand":"Flipkart","reason":"Publishes category- and seller-specific replacement windows; verify the exact earbuds listing before ordering."},{"brand":"Croma","reason":"Has a published 7-day window for certain accessory categories, but earbuds' eligibility must be confirmed on the product page."},{"brand":"Amazon India","reason":"Check whether the exact earbud listing is returnable or replacement-only before payment."}],"sources":["https://techypathshala.com/best-earbuds-under-5000/","https://www.gadgets360.com/audio/features/best-tws-earbuds-under-rs-5000-in-india-11512891","https://stories.flipkart.com/flipkart-product-returns-process","https://www.croma.com/cancellation-and-return","https://nerdspec.in/articles/best-earbuds-under-rs-5000-in-india-guide"],"rank":4},{"id":"q34","intent":"transactional","product":"Wearables","text":"Find online deals on smartwatches under ₹10,000 with genuine manufacturer warranties.","searched":true,"recommendations":[{"brand":"Amazfit","product":"Bip 6","reason":"Listed under ₹10,000 with built-in GPS and a manufacturer-backed product listing; verify warranty duration and seller on checkout."},{"brand":"CMF","product":"Watch 3 Pro","reason":"Good fitness feature set and GPS; buy through an authorised channel and retain the invoice."},{"brand":"Noise","product":"NoiseFit Endeavour Pro","reason":"Dual-band GPS and extensive fitness tracking within budget."},{"brand":"Huawei","product":"Band 11 Pro","reason":"Independent GPS tracking option under the budget."},{"brand":"boAt","product":"Valour Watch 1 GPS","reason":"Lower-priced GPS model with standard health and activity tracking."},{"brand":"Reliance Digital","product":"Amazfit Bip 6","reason":"Retail listing shows current price and product availability; confirm manufacturer warranty on the specific SKU."}],"sources":["https://www.gadgets360.com/wearables/smartwatches-under-10000","https://www.gadgets360.com/wearables/features/best-smartwatches-with-built-in-gps-under-rs-10000-noise-cmf-boat-huawei-amazfit-12314159","https://www.reliancedigital.in/collection/smart-deals-on-smartwatches","https://www.reliancedigital.in/collection/gdoe-smarter-deals-on-smart-watches-250619"],"rank":null},{"id":"q35","intent":"transactional","product":"Smartphones","text":"Which online electronics retailer has the best exchange offers for upgrading an old smartphone?","searched":true,"recommendations":[{"brand":"Reliance Digital","product":"Smartphone exchange offers","reason":"Its 2026 mobile-offer page advertises exchange bonus up to ₹22,000 plus bank cashback on eligible iPhones, across online and store channels."},{"brand":"Croma","product":"Super Exchange","reason":"Advertises exchange benefits up to ₹21,000 on selected smartphone/laptop exchanges; current eligibility and channel restrictions need checking."},{"brand":"Amazon India","product":"Smartphone exchange","reason":"Offers device exchange on eligible product listings; compare the assessed old-device value and any extra bonus."},{"brand":"Flipkart","product":"Smartphone exchange","reason":"Offers exchange on eligible listings; final value depends on model, condition and PIN code."}],"sources":["https://www.reliancedigital.in/c/resource-center/bg/best-mobile-offers-2026","https://www.croma.com/lp-exchange-offers-croma-stores","https://www.croma.com/tc-special-smartphone-offers","https://www.aboutamazon.in/news/retail/amazon-great-indian-festival-2026-deals","https://stories.flipkart.com/flipkart-product-returns-process"],"rank":4},{"id":"q36","intent":"transactional","product":"Electronics retail","text":"Where should I buy electronics online during major Indian sale events to get the best overall deal?","searched":true,"recommendations":[{"brand":"Amazon India","product":"Great Indian Festival","reason":"Broad electronics selection, bank discounts, exchange benefits, price history and Prime early access."},{"brand":"Flipkart","product":"Big Billion Days","reason":"Strong competing bank-card discounts, exchange offers and member early access."},{"brand":"Reliance Digital","product":"Festival of Electronics","reason":"Combines online and offline deals with exchange bonuses, bank cashback and store support."},{"brand":"Croma","product":"Festive electronics offers","reason":"Useful for comparing store-only exchange bonuses, bank offers and installation/service support."},{"brand":"Vijay Sales","product":"Seasonal electronics offers","reason":"Worth checking for bank discounts, exchange offers and delivery on specific models."}],"sources":["https://www.aboutamazon.in/news/retail/amazon-great-indian-festival-2026-deals","https://gadgetsnow.indiatimes.com/faqs/amazon-vs-flipkart-sale-where-can-you-save-more-with-bank-offers-exchange-and-cashback/articleshow/134766193.cms","https://www.reliancedigital.in/c/resource-center/bg/best-mobile-offers-2026","https://www.croma.com/lp-exchange-offers-croma-stores","https://www.vijaysales.com/c/iphones"],"rank":2}],"diagnoses":{"q25":{"on_site":"The inspected iPhone 17 listing exposes base price, a displayed lowest price after offers, exchange value, a bank-offer amount, seller identity, fulfilment and Apple warranty. However, the exchange offer is marked unavailable for the unset/default PIN code, and offer eligibility/terms are not consolidated in the crawlable text captured. The inspected page is an example listing, not proof that every iPhone SKU has equivalent offers.","try":"Create a crawlable iPhone deal summary that separates base price, eligible bank discount, exchange estimate, effective price, seller, manufacturer warranty and delivery eligibility. State that final offers depend on card, variant and PIN code; link to full terms and keep the values synchronized with checkout."},"q27":{"on_site":"The mobile category page visibly promotes special exchange deals and EMI, while the homepage exposes mobile price-band navigation including phones under ₹25,000. The inspected text does not establish a clear fast-delivery promise or compare gaming-relevant attributes for a specific PIN code.","try":"Add a crawlable gaming-phone collection with current models, chipset, sustained-performance context, refresh rate, battery/charging, price and seller/warranty details. Explain how delivery ETA is determined by PIN code and show the fastest eligible options only after checking availability."},"q28":{"on_site":"The laptop category page contains useful use-case categories and a ₹60,000 budget link, but its visible explanatory copy includes dated examples such as 6th-generation Intel laptops and older gaming models. This weakens confidence that the editorial guidance is maintained alongside current inventory.","try":"Refresh laptop buying guides with currently sold model examples, clearly dated updates, budget/use-case comparison tables, processor generation, RAM, SSD, display, warranty and seller details. Ensure each recommendation links to an in-stock product and label manufacturer warranty separately from retailer support."},"q26":{"on_site":"The homepage and mobile category expose Samsung navigation and budget-oriented mobile discovery, but the inspected pages do not provide an evidence-backed Samsung-under-₹40,000 shortlist or a transparent comparison of current models in that price band.","try":"Publish a maintained Samsung phones under ₹40,000 landing page with live price and availability, variant, chipset, display, camera/OIS, battery, software support, warranty and seller. Include a concise comparison table and explain when a model is best suited to gaming, camera use or everyday use."}},"facts":[{"claim":"Flipkart often has competitive smartphone pricing and exchange offers; verify seller identity and manufacturer warranty for the exact listing.","site":"The inspected iPhone 17 product page displays a list price of ₹81,900, a displayed lowest price of ₹77,900 after offers, exchange up to ₹54,400 (shown as unavailable at the default/unset PIN), a ₹4,000 bank-offer amount, seller/fulfilment details and Apple One (1) Year Limited Warranty. This supports that such mechanisms are shown on this listing, but not a market-wide claim that Flipkart is often the cheapest.","verdict":"unclear"},{"claim":"Check exchange value, bank offers and seller details at checkout.","site":"The inspected iPhone 17 page separately displays exchange value, bank offers and seller/fulfilment details. The page also says exchange is unavailable at the current/default PIN, demonstrating that eligibility is location-dependent.","verdict":"ok"},{"claim":"ICICI offer page lists eligible online transactions, subject to platform availability.","site":"The inspected Flipkart iPhone 17 listing shows a generic ₹4,000 bank-offer amount, but the captured page does not identify ICICI or establish the cited bank's eligibility terms. The bank-specific claim was not independently verified against the bank page.","verdict":"unclear"},{"claim":"MacBook Air M5 13-inch: compare live price and seller details; may differ by configuration.","site":"The inspected laptop category page lists Apple laptops and MacBook Air/Pro families, but the specific MacBook Air M5 13-inch product listing, configuration, price and seller were not inspected.","verdict":"unclear"},{"claim":"Flipkart publishes category- and seller-specific replacement windows; verify the exact earbuds listing before ordering.","site":"No relevant earbuds product page or returns/replacement policy page was inspected for this claim.","verdict":"unclear"},{"claim":"Flipkart offers exchange on eligible smartphone listings; final value depends on model, condition and PIN code.","site":"The inspected iPhone 17 page displays an exchange estimate up to ₹54,400 and explicitly says exchange is unavailable at the default/unset PIN, with a prompt to change PIN to exchange. The page supports PIN-code dependence; model/condition-specific valuation terms were not inspected.","verdict":"ok"},{"claim":"Big Billion Days offers strong competing bank-card discounts, exchange offers and member early access.","site":"The inspected pages did not verify current or historical Big Billion Days offer terms, member early-access eligibility or comparative discount strength.","verdict":"unclear"}],"audit":[{"check":"robots.txt rules for GPTBot, ClaudeBot, PerplexityBot and Google-Extended","ok":false,"note":"Not checked directly: the live robots.txt URL was inaccessible to the browser used in this inspection. Third-party crawler summaries conflict, so no crawler-access conclusion is asserted."},{"check":"Organization JSON-LD","ok":false,"note":"Not checked: page source/structured-data extraction was not available in the inspected page view."},{"check":"Product and Offer JSON-LD with accurate price and availability","ok":false,"note":"Not checked: visible product price/offer fields were observed, but JSON-LD presence and parity with visible values were not verified."},{"check":"Review markup only where genuine visible reviews exist","ok":false,"note":"A product page showed visible ratings and buyer reviews, but review structured-data markup was not inspected."},{"check":"FAQ markup only where visible FAQs exist","ok":false,"note":"The laptop category page exposes visible Q\u0026A text, but FAQ structured-data markup was not inspected."},{"check":"llms.txt presence (checklist item, not a ranking predictor)","ok":false,"note":"Not checked conclusively: the direct URL could not be retrieved; absence is not asserted."},{"check":"Core specs, dimensions, warranty and compatibility in crawlable text","ok":true,"note":"The inspected iPhone 17 listing exposes storage, processor, camera, display and Apple warranty in text. This is a positive example, not a site-wide audit of all categories."},{"check":"Comparison tables and explicit best-for statements","ok":false,"note":"The inspected laptop category includes a brand/model table and use-case categories, but not a current product-level comparison table with explicit best-for recommendations."},{"check":"Freshness and last-updated signals","ok":false,"note":"No explicit last-updated timestamp was observed in the inspected category/product text. Some generic laptop copy references dated, older-generation examples."}],"analysis":"This is a scoped, evidence-led diagnosis from the public homepage, mobile category, laptop category and two iPhone product pages accessible during inspection. Flipkart already exposes several high-value commerce facts on product pages—price, promotional price, exchange, bank offers, seller/fulfilment, warranty, specifications and ratings. The main opportunity is not simply adding more generic SEO copy: it is making these facts easier for answer engines to extract, compare and qualify at category and use-case level. The strongest observed content issue is the laptop category's stale explanatory examples. The strongest conversion/answerability issue is offer fragmentation and PIN-code dependence: an iPhone listing displays an exchange estimate but says it is unavailable at the default PIN. Four lost-query recommendations should therefore prioritize current, crawlable comparison pages for iPhones/deals, Samsung phones under ₹40,000, gaming phones under ₹25,000 and laptops under ₹60,000, with clear caveats around price, inventory, seller, warranty and delivery. Technical checks for robots.txt, llms.txt and structured data remain unverified; do not interpret them as failures. The web-rendered pages were marked as crawled four months ago, so dynamic prices, stock and offer values must be rechecked live before publication. Schema and llms.txt are audit items, not proven ranking or citation levers.","metrics":{"answers":36,"named_answers":29,"brand_appearances":7,"top_three":1,"average_position":4.3,"share_of_voice":4,"brand_mentions":7,"total_brand_mentions":161,"citation_rate":6,"cited_answers":2,"unique_cited_domains":58,"confidence_interval":[12,42]},"source_mix":{"all":[{"type":"Brand","count":30,"percent":22},{"type":"Earned","count":109,"percent":78},{"type":"Social","count":0,"percent":0}],"by_intent":{"informational":[{"type":"Brand","count":0,"percent":0},{"type":"Earned","count":39,"percent":100},{"type":"Social","count":0,"percent":0}],"consideration":[{"type":"Brand","count":5,"percent":11},{"type":"Earned","count":42,"percent":89},{"type":"Social","count":0,"percent":0}],"transactional":[{"type":"Brand","count":25,"percent":47},{"type":"Earned","count":28,"percent":53},{"type":"Social","count":0,"percent":0}]}},"share_of_voice":[{"brand":"Samsung","count":13,"share":8,"average_position":3},{"brand":"Reliance Digital","count":9,"share":6,"average_position":2.8},{"brand":"Croma","count":8,"share":5,"average_position":3.1},{"brand":"Motorola","count":7,"share":4,"average_position":3},{"brand":"Apple","count":7,"share":4,"average_position":3},{"brand":"Amazon India","count":7,"share":4,"average_position":4},{"brand":"Flipkart","count":7,"share":4,"average_position":4.3},{"brand":"Xiaomi","count":6,"share":4,"average_position":3.3},{"brand":"Lenovo","count":6,"share":4,"average_position":3.3},{"brand":"OnePlus","count":6,"share":4,"average_position":3},{"brand":"Sony","count":5,"share":3,"average_position":2},{"brand":"OPPO","count":5,"share":3,"average_position":4},{"brand":"realme","count":5,"share":3,"average_position":3.4},{"brand":"Vijay Sales","count":5,"share":3,"average_position":3.2},{"brand":"Redmi","count":4,"share":2,"average_position":4.3},{"brand":"POCO","count":4,"share":2,"average_position":5.5},{"brand":"CMF","count":4,"share":2,"average_position":3.5},{"brand":"Acer","count":4,"share":2,"average_position":4},{"brand":"iQOO","count":3,"share":2,"average_position":5.7},{"brand":"Noise","count":3,"share":2,"average_position":3.3},{"brand":"boAt","count":3,"share":2,"average_position":5},{"brand":"Nothing","count":2,"share":1,"average_position":3},{"brand":"Vivo","count":2,"share":1,"average_position":5.5},{"brand":"Tecno","count":2,"share":1,"average_position":5},{"brand":"Bose","count":2,"share":1,"average_position":2},{"brand":"Google","count":2,"share":1,"average_position":4.5},{"brand":"Infinix","count":2,"share":1,"average_position":3},{"brand":"ASUS","count":2,"share":1,"average_position":3},{"brand":"TCL","count":2,"share":1,"average_position":2},{"brand":"Amazfit","count":2,"share":1,"average_position":1},{"brand":"Huawei","count":2,"share":1,"average_position":4},{"brand":"Realme","count":1,"share":1,"average_position":1},{"brand":"Intel","count":1,"share":1,"average_position":1},{"brand":"AMD","count":1,"share":1,"average_position":2},{"brand":"EarFun","count":1,"share":1,"average_position":5},{"brand":"Sennheiser","count":1,"share":1,"average_position":6},{"brand":"Qualcomm","count":1,"share":1,"average_position":9},{"brand":"vivo","count":1,"share":1,"average_position":3},{"brand":"HP","count":1,"share":1,"average_position":1},{"brand":"Dell","count":1,"share":1,"average_position":5},{"brand":"Hisense","count":1,"share":1,"average_position":3},{"brand":"Philips","count":1,"share":1,"average_position":5},{"brand":"Vu","count":1,"share":1,"average_position":6},{"brand":"JBL","count":1,"share":1,"average_position":2},{"brand":"Soundcore","count":1,"share":1,"average_position":3},{"brand":"GoBoult","count":1,"share":1,"average_position":5},{"brand":"Tata CLiQ","count":1,"share":1,"average_position":6},{"brand":"Comparison Bazaar","count":1,"share":1,"average_position":1},{"brand":"Smartprix","count":1,"share":1,"average_position":2},{"brand":"Offer4U","count":1,"share":1,"average_position":3},{"brand":"Laptop Store India","count":1,"share":1,"average_position":3}],"domains":[{"domain":"gadgets360.com","count":14,"brandAppearances":1,"type":"Earned"},{"domain":"reliancedigital.in","count":10,"brandAppearances":5,"type":"Brand"},{"domain":"91mobiles.com","count":8,"brandAppearances":0,"type":"Earned"},{"domain":"croma.com","count":7,"brandAppearances":6,"type":"Brand"},{"domain":"gadgetsnow.indiatimes.com","count":5,"brandAppearances":1,"type":"Earned"},{"domain":"geekman.in","count":5,"brandAppearances":0,"type":"Earned"},{"domain":"vijaysales.com","count":5,"brandAppearances":3,"type":"Brand"},{"domain":"hindustantimes.com","count":4,"brandAppearances":0,"type":"Earned"}],"lost":[{"id":"q25","intent":"transactional","product":"Smartphones","text":"Where can I buy the latest iPhone in India with bank offers and exchange discounts?","searched":true,"recommendations":[{"brand":"Apple","product":"iPhone 18 Pro / iPhone 18 Pro Max / iPhone 17","reason":"Latest iPhone models; compare exact variant and total checkout price."},{"brand":"Vijay Sales","product":"iPhone 17","reason":"Current listing shows exchange bonus, bank offers and delivery estimates."},{"brand":"Croma","product":"iPhone range","reason":"Publishes store-specific exchange bonuses and bank offers."},{"brand":"Amazon India","product":"iPhone range","reason":"ICICI offer page lists eligible online transactions, subject to platform availability."},{"brand":"Flipkart","product":"iPhone range","reason":"ICICI offer page lists eligible online transactions, subject to platform availability."}],"sources":["https://www.icici.bank.in/offers/apple","https://www.vijaysales.com/c/iphones","https://www.croma.com/tc-apple-offers","https://www.croma.com/phones-wearables/mobile-phones/apple-iphones/c/97/"],"rank":5,"diagnosis":{"id":"q25","on_site":"The inspected iPhone 17 listing exposes base price, a displayed lowest price after offers, exchange value, a bank-offer amount, seller identity, fulfilment and Apple warranty. However, the exchange offer is marked unavailable for the unset/default PIN code, and offer eligibility/terms are not consolidated in the crawlable text captured. The inspected page is an example listing, not proof that every iPhone SKU has equivalent offers.","try":"Create a crawlable iPhone deal summary that separates base price, eligible bank discount, exchange estimate, effective price, seller, manufacturer warranty and delivery eligibility. State that final offers depend on card, variant and PIN code; link to full terms and keep the values synchronized with checkout."}},{"id":"q26","intent":"transactional","product":"Smartphones","text":"Find the best online deal for a Samsung Galaxy smartphone under ₹40,000.","searched":true,"recommendations":[{"brand":"Samsung","product":"Galaxy F70 Pro","reason":"Strong price-to-feature option in a current under-₹40,000 Samsung shortlist."},{"brand":"Samsung","product":"Galaxy A56 5G","reason":"Balanced mid-range model with 120Hz AMOLED display and OIS camera."},{"brand":"Samsung","product":"Galaxy M47 5G","reason":"Alternative in the same price band with a 120Hz display."},{"brand":"Samsung","product":"Galaxy S24 FE","reason":"Older premium-tier option if a genuine in-stock offer brings it under ₹40,000."}],"sources":["https://comparisonbazaar.com/brands/smartphone/samsung/under-40000","https://gadgetsnow.indiatimes.com/best-products/smartphone/best-samsung-phones-under-40000","https://www.gadgets360.com/mobiles/samsung-phones-under-40000-in-india","https://www.mysmartprice.com/mobile/pricelist/samsung-mobile-phones-under-40000-price-list-in-india.html"],"rank":null,"diagnosis":{"id":"q26","on_site":"The homepage and mobile category expose Samsung navigation and budget-oriented mobile discovery, but the inspected pages do not provide an evidence-backed Samsung-under-₹40,000 shortlist or a transparent comparison of current models in that price band.","try":"Publish a maintained Samsung phones under ₹40,000 landing page with live price and availability, variant, chipset, display, camera/OIS, battery, software support, warranty and seller. Include a concise comparison table and explain when a model is best suited to gaming, camera use or everyday use."}},{"id":"q27","intent":"transactional","product":"Smartphones","text":"Where can I buy a gaming smartphone under ₹25,000 with fast delivery?","searched":true,"recommendations":[{"brand":"Reliance Digital","product":"Gaming mobiles under ₹25,000","reason":"Live collection lists models and prices; delivery or store pickup can be checked by PIN code."},{"brand":"OnePlus","product":"Nord N6 / N6x","reason":"Listed under ₹25,000 in Reliance Digital's gaming-mobiles collection."},{"brand":"realme","product":"P4x 5G","reason":"Listed under ₹25,000 in Reliance Digital's gaming-mobiles collection."},{"brand":"POCO","product":"M7 Plus 5G","reason":"Lower-cost option listed in the same collection."}],"sources":["https://www.reliancedigital.in/collection/gaming-mobiles-under-25000","https://www.91mobiles.com/list-of-phones/gaming-phones-under-20000"],"rank":null,"diagnosis":{"id":"q27","on_site":"The mobile category page visibly promotes special exchange deals and EMI, while the homepage exposes mobile price-band navigation including phones under ₹25,000. The inspected text does not establish a clear fast-delivery promise or compare gaming-relevant attributes for a specific PIN code.","try":"Add a crawlable gaming-phone collection with current models, chipset, sustained-performance context, refresh rate, battery/charging, price and seller/warranty details. Explain how delivery ETA is determined by PIN code and show the fastest eligible options only after checking availability."}},{"id":"q28","intent":"transactional","product":"Laptops","text":"Find a reliable online retailer selling laptops under ₹60,000 with a manufacturer warranty.","searched":true,"recommendations":[{"brand":"Reliance Digital","product":"Laptops under ₹60,000","reason":"Live category listings include multiple laptops under the budget; retailer has an established service arm. Check the exact model's manufacturer warranty."},{"brand":"Vijay Sales","product":"Laptops","reason":"Lists brand warranty on product pages and offers online ordering and delivery."},{"brand":"Laptop Store India","product":"New laptops","reason":"States it is an authorised sales partner for selected brands and sells new laptops with manufacturer warranty."},{"brand":"Lenovo","product":"Official online store","reason":"Direct brand channel with an identified authorised online retailer."}],"sources":["https://www.reliancedigital.in/collection/laptops-under-rs-60000","https://www.vijaysales.com/c/laptops","https://www.laptopstoreindia.com/about","https://www.lenovo.com/in/en/lenovo-faq/","https://students.iitmandi.ac.in/deanstudents/files/Laptop%20Buying%20Guide%202025-26.pdf"],"rank":null,"diagnosis":{"id":"q28","on_site":"The laptop category page contains useful use-case categories and a ₹60,000 budget link, but its visible explanatory copy includes dated examples such as 6th-generation Intel laptops and older gaming models. This weakens confidence that the editorial guidance is maintained alongside current inventory.","try":"Refresh laptop buying guides with currently sold model examples, clearly dated updates, budget/use-case comparison tables, processor generation, RAM, SSD, display, warranty and seller details. Ensure each recommendation links to an in-stock product and label manufacturer warranty separately from retailer support."}}],"competitors":["Amazon India","Croma","Reliance Digital","Vijay Sales","Tata CLiQ"],"notes":{"source_classification":"Brand = official brand or retailer domains; Social = community and user-content domains; Earned = other cited domains. Domain lists are inferred during planning and can be imperfect.","confidence":"Wilson 95% interval for appearance rate. It reflects sampling uncertainty only, not engine variability or self-reporting error."}}</script>
+  <script>
+  (function () {
+    var DATA = JSON.parse(document.getElementById('report-data').textContent);
+    var ME = DATA.business;
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+    var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'invalid'; } };
+    var pct = function (a, b) { return b ? Math.round(100 * a / b) : 0; };
+    var isMe = function (b) { return (ME.aliases || [ME.name]).some(function (a) { return a.toLowerCase() === String(b).toLowerCase(); }); };
+    var rankOf = function (q) { var i = q.recommendations.findIndex(function (r) { return isMe(r.brand); }); return i < 0 ? null : i + 1; };
+    var hasDomain = function (d, list) { return (list || []).some(function (x) { return d === x || d.endsWith('.' + x); }); };
+    var sourceType = function (d) { return hasDomain(d, DATA.brand_domains) ? 'Brand' : hasDomain(d, DATA.social_domains) ? 'Social' : 'Earned'; };
+    var wilson = function (k, n) {
+      if (!n) return [0, 0];
+      var z = 1.96, p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n);
+      var h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+      return [Math.round(100 * (c - h) / d), Math.round(100 * (c + h) / d)];
+    };
+    var INT = ['informational', 'consideration', 'transactional'];
+    var COLORS = { Top3: 'var(--teal)', Lower: 'var(--ochre)', Absent: 'var(--stone)', Brand: '#d96b43', Earned: '#2a7b76', Social: '#e09f3e' };
+    var showAllSov = false;
+    var searchTerm = '';
+
+    // Static header content
+    document.title = ME.name + ' — AI Visibility Report | GEO Probe';
+    $('heroTitle').innerHTML = esc(ME.name) + ' <span class="soft">in AI search.</span>';
+    $('heroLead').textContent = ME.summary + ' A ' + DATA.questions.length + '-question brand-blind probe on ' + DATA.engine + ' measured how often ' + ME.name + ' was recommended, where it ranked, and which sources shaped the answers.';
+    var dateStr = String(DATA.run_date).slice(0, 10);
+    $('heroMeta').innerHTML = [
+      ['Brand domain', ME.domain], ['Engine', DATA.engine], ['Probe date', dateStr],
+      ['Scope', DATA.questions.length + '-question ' + (DATA.size || 'full')], ['Market', ME.market]
+    ].map(function (m) { return '<div class="meta-item"><span class="m-label mono">' + esc(m[0]) + '</span><div class="m-value">' + esc(m[1]) + '</div></div>'; }).join('');
+    $('filterProduct').innerHTML = '<option value="">All products</option>' + ME.products.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('');
+    $('analysisText').textContent = DATA.analysis || '';
+    if (!DATA.analysis) $('analysisCard').hidden = true;
+
+    function filtered() {
+      var fi = $('filterIntent').value, fp = $('filterProduct').value;
+      return DATA.questions.filter(function (q) {
+        if (fi && q.intent !== fi) return false;
+        if (fp && q.product !== fp) return false;
+        if (searchTerm) {
+          var hay = [q.text, q.product, q.intent].concat(q.recommendations.map(function (r) { return r.brand + ' ' + r.product + ' ' + r.reason; })).join(' ').toLowerCase();
+          if (hay.indexOf(searchTerm) === -1) return false;
+        }
+        return true;
+      });
+    }
+    function compute(qs) {
+      var named = qs.filter(function (q) { return q.recommendations.length > 0; });
+      var hit = named.filter(function (q) { return rankOf(q) !== null; });
+      var top = hit.filter(function (q) { return rankOf(q) <= 3; }).length;
+      var avg = hit.length ? (hit.reduce(function (s, q) { return s + rankOf(q); }, 0) / hit.length).toFixed(1) : '–';
+      var brands = {};
+      named.forEach(function (q) { q.recommendations.forEach(function (r, i) { var b = brands[r.brand] || (brands[r.brand] = { c: 0, s: 0 }); b.c++; b.s += i + 1; }); });
+      var total = Object.keys(brands).reduce(function (s, k) { return s + brands[k].c; }, 0);
+      var mine = Object.keys(brands).reduce(function (s, k) { return s + (isMe(k) ? brands[k].c : 0); }, 0);
+      var cited = qs.filter(function (q) { return q.sources.some(function (u) { var d = host(u); return d === ME.domain || d.endsWith('.' + ME.domain); }); }).length;
+      return { qs: qs, named: named, hit: hit, top: top, avg: avg, brands: brands, total: total, mine: mine, cited: cited, ci: wilson(hit.length, named.length) };
+    }
+
+    function renderHeroTags(c) {
+      $('tagAppearance').textContent = c.named.length ? pct(c.hit.length, c.named.length) + '%' : '–';
+      $('tagSov').textContent = c.total ? pct(c.mine, c.total) + '%' : '–';
+    }
+    function renderKPIs(c) {
+      var unfiltered = c.qs.length === DATA.questions.length;
+      var cards = [
+        ['Appearance rate', (c.named.length ? pct(c.hit.length, c.named.length) + '%' : '–'),
+         'Share of answers that named brands where ' + esc(ME.name) + ' was recommended.',
+         c.hit.length + ' of ' + c.named.length + ' named answers' + (unfiltered ? ' · 95% CI ' + c.ci[0] + '–' + c.ci[1] + '%' : ''), '#d96b43'],
+        ['Average position', c.avg,
+         'Mean recommendation rank when ' + esc(ME.name) + ' appeared. Lower is better.',
+         'Denominator: ' + c.hit.length + ' appearances · 1 is best', '#e09f3e'],
+        ['Share of voice', (c.total ? pct(c.mine, c.total) + '%' : '–'),
+         'Share of all brand recommendation slots held by ' + esc(ME.name) + '.',
+         c.mine + ' of ' + c.total + ' brand slots', '#8792a6'],
+        ['Citation rate', (c.qs.length ? pct(c.cited, c.qs.length) + '%' : '–'),
+         'Share of answers citing ' + esc(ME.domain) + ' as a source.',
+         c.cited + ' of ' + c.qs.length + ' answers', '#2a7b76']
+      ];
+      $('kpiGrid').innerHTML = cards.map(function (k) {
+        return '<div class="card kpi-card card-hover reveal" style="--accent:' + k[4] + '">' +
+          '<span class="kpi-label mono">' + k[0] + '</span>' +
+          '<div class="kpi-value">' + k[1].replace(/%$/, '<span class="kpi-unit">%</span>') + '</div>' +
+          '<p class="kpi-def">' + k[2] + '</p>' +
+          '<div class="kpi-denom">' + k[3] + '</div></div>';
+      }).join('');
+      var uniqDomains = {};
+      c.qs.forEach(function (q) { q.sources.forEach(function (u) { uniqDomains[host(u)] = 1; }); });
+      var searched = c.qs.filter(function (q) { return q.searched; }).length;
+      $('secondaryStrip').innerHTML = [
+        [c.top, 'Top-3 recommendations'],
+        [Object.keys(uniqDomains).length, 'Unique cited domains'],
+        [c.qs.length - c.named.length, 'Answers naming no brands'],
+        [searched + '/' + c.qs.length, 'Searches recorded as performed']
+      ].map(function (s) { return '<div class="sec-stat"><div class="s-num">' + s[0] + '</div><div class="s-lbl">' + s[1] + '</div></div>'; }).join('');
+      $('filterStatus').textContent = c.qs.length + ' / ' + DATA.questions.length + ' questions shown';
+    }
+    function renderDonut(c) {
+      $('donutDenom').textContent = c.named.length + ' named answers';
+      var parts = [['Top 3', c.top, COLORS.Top3], ['Listed 4th or lower', c.hit.length - c.top, COLORS.Lower], ['Not mentioned', c.named.length - c.hit.length, COLORS.Absent]];
+      if (!c.named.length) { $('donutWrap').innerHTML = '<div class="empty-state">No answers named a brand for this filter.</div>'; $('donutFoot').textContent = ''; return; }
+      var off = 0;
+      var circles = parts.map(function (p) {
+        if (!p[1]) return '';
+        var len = 100 * p[1] / c.named.length, o = 25 - off; off += len;
+        return '<circle r="15.915" cx="21" cy="21" fill="none" stroke="' + p[2] + '" stroke-width="6" stroke-dasharray="' + Math.max(len - 0.6, 0.1) + ' ' + (100 - len + 0.6) + '" stroke-dashoffset="' + o + '"><title>' + esc(p[0]) + ': ' + p[1] + ' of ' + c.named.length + '</title></circle>';
+      }).join('');
+      $('donutWrap').innerHTML = '<svg class="donut-svg" viewBox="0 0 42 42" role="img" aria-label="Appearance distribution">' + circles +
+        '<text x="21" y="20" text-anchor="middle" font-size="6.4" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" fill="#14171f">' + pct(c.hit.length, c.named.length) + '%</text>' +
+        '<text x="21" y="25" text-anchor="middle" font-size="2.6" font-family="JetBrains Mono, monospace" fill="#7a8191">' + c.hit.length + '/' + c.named.length + ' LISTED</text></svg>' +
+        '<div class="donut-legend">' + parts.map(function (p) {
+          return '<div class="donut-legend-item"><span class="dl-left"><span class="swatch" style="background:' + p[2] + '"></span>' + p[0] + '</span><span class="dl-val">' + p[1] + '<span>' + pct(p[1], c.named.length) + '%</span></span></div>';
+        }).join('') + '</div>';
+      var noBrands = c.qs.length - c.named.length;
+      $('donutFoot').innerHTML = '<strong>Denominator:</strong> ' + c.named.length + ' answers that named at least one brand' + (noBrands ? '; ' + noBrands + ' answers named no brands and are excluded from the appearance rate.' : '.');
+    }
+    function renderSOV(c) {
+      var list = Object.keys(c.brands).map(function (k) { return [k, c.brands[k]]; }).sort(function (a, b) { return b[1].c - a[1].c; });
+      var visible = showAllSov ? list : list.slice(0, 10);
+      var max = list.length ? list[0][1].c : 1;
+      $('sovBars').innerHTML = visible.map(function (row) {
+        var me = isMe(row[0]), comp = (DATA.competitors || []).indexOf(row[0]) !== -1;
+        var color = me ? '#d96b43' : comp ? '#8792a6' : '#d6d2c8';
+        return '<div class="bar-row' + (me ? ' is-me' : '') + '"><div class="bar-name" title="' + esc(row[0]) + '">' + esc(row[0]) + (me ? '<span class="you-tag">YOU</span>' : '') + '</div>' +
+          '<div class="bar-track"><span style="width:' + (100 * row[1].c / max) + '%;background:' + color + '"></span></div>' +
+          '<div class="bar-note">' + row[1].c + ' · ' + pct(row[1].c, c.named.length) + '%</div></div>';
+      }).join('') + (list.length > 10 ? '<button type="button" class="more-btn" id="toggleSov">' + (showAllSov ? 'Show top 10 only' : 'Show all ' + list.length + ' brands') + '</button>' : '');
+      var btn = $('toggleSov');
+      if (btn) btn.onclick = function () { showAllSov = !showAllSov; renderSOV(c); };
+    }
+    function renderIntent(c) {
+      $('intentBars').innerHTML = INT.map(function (i) {
+        var g = c.named.filter(function (q) { return q.intent === i; });
+        var h = g.filter(function (q) { return rankOf(q) !== null; }).length;
+        return '<div class="bar-row"><div class="bar-name" style="text-transform:capitalize">' + i + '</div>' +
+          '<div class="bar-track"><span style="width:' + pct(h, g.length) + '%;background:var(--teal)"></span></div>' +
+          '<div class="bar-note">' + h + ' of ' + g.length + '</div></div>';
+      }).join('');
+    }
+    function renderMix(c) {
+      var T = ['Brand', 'Earned', 'Social'], C = [COLORS.Brand, COLORS.Earned, COLORS.Social];
+      var rows = [['All stages', c.qs]].concat(INT.map(function (i) { return [i.charAt(0).toUpperCase() + i.slice(1), c.qs.filter(function (q) { return q.intent === i; })]; }));
+      $('mixBars').innerHTML = rows.map(function (row) {
+        var ds = row[1].flatMap(function (q) { return q.sources.map(function (u) { return sourceType(host(u)); }); });
+        var segs = T.map(function (t, i) { var v = pct(ds.filter(function (x) { return x === t; }).length, ds.length); return '<span style="width:' + v + '%;background:' + C[i] + '" title="' + t + ': ' + v + '%"></span>'; }).join('');
+        var notes = T.map(function (t) { return pct(ds.filter(function (x) { return x === t; }).length, ds.length) + '%'; }).join(' / ');
+        return '<div class="bar-row"><div class="bar-name">' + row[0] + '</div><div class="bar-track">' + segs + '</div><div class="bar-note">' + notes + '</div></div>';
+      }).join('') + '<div class="stacked-key">' + T.map(function (t, i) { return '<span><i class="swatch" style="background:' + C[i] + '"></i>' + t + '</span>'; }).join('') + '</div>';
+      $('mixFoot').innerHTML = '<strong>Values shown:</strong> Brand / Earned / Social. ' + esc(DATA.notes && DATA.notes.source_classification || '');
+    }
+    function renderLost(c) {
+      var order = { transactional: 0, consideration: 1, informational: 2 };
+      var lost = c.named.filter(function (q) { var r = rankOf(q); return r === null || r > 3; })
+        .sort(function (a, b) { return (!!(DATA.diagnoses && DATA.diagnoses[b.id]) - !!(DATA.diagnoses && DATA.diagnoses[a.id])) || (order[a.intent] - order[b.intent]); }).slice(0, 4);
+      if (!lost.length) { $('lostList').innerHTML = '<div class="card empty-state">No lost questions for this filter.</div>'; return; }
+      $('lostList').innerHTML = lost.map(function (q) {
+        var r = rankOf(q), d = DATA.diagnoses && DATA.diagnoses[q.id];
+        var alts = q.recommendations.filter(function (x) { return !isMe(x.brand); }).slice(0, 2);
+        var doms = Array.from(new Set(q.sources.map(host)));
+        return '<article class="lost-card">' +
+          '<div class="lost-tags"><span class="pill neutral">' + esc(q.intent) + '</span><span class="pill ' + (r ? 'ochre' : 'bad') + '">' + (r ? 'You are #' + r : 'Not mentioned') + '</span><span class="pill">' + esc(q.product) + '</span></div>' +
+          '<h3 class="lost-question">&ldquo;' + esc(q.text) + '&rdquo;</h3>' +
+          '<div class="lost-alts">' + alts.map(function (a, i) {
+            return '<div class="alt-row"><span class="alt-rank">' + (i + 1) + '</span><span><strong>' + esc(a.brand) + ' &middot; ' + esc(a.product) + '</strong> — ' + esc(a.reason) + '</span></div>';
+          }).join('') + '</div>' +
+          '<div class="lost-sources"><span class="mono" style="color:var(--ink-soft);">Cited domains:</span> ' + doms.map(function (d) { return esc(d); }).join(', ') + '</div>' +
+          (d ? '<div class="lost-diag"><p><strong>On the site:</strong> ' + esc(d.on_site) + '</p><p><strong>Suggested action:</strong> ' + esc(d.try) + '</p></div>' : '') +
+          '</article>';
+      }).join('');
+    }
+    function renderDomains(c) {
+      var dom = {};
+      c.qs.forEach(function (q) {
+        Array.from(new Set(q.sources.map(host))).forEach(function (d) {
+          var x = dom[d] || (dom[d] = { n: 0, y: 0 }); x.n++; if (rankOf(q) !== null) x.y++;
+        });
+      });
+      var list = Object.keys(dom).map(function (d) { return [d, dom[d]]; }).sort(function (a, b) { return b[1].n - a[1].n; });
+      var max = list.length ? list[0][1].n : 1;
+      $('domainCount').textContent = list.length + ' domains in view';
+      $('domainTable').innerHTML = '<table class="data"><thead><tr><th>Domain</th><th>Type</th><th>Answers citing it</th><th>Of those, ' + esc(ME.name) + ' appeared</th></tr></thead><tbody>' +
+        list.slice(0, 10).map(function (row) {
+          var t = sourceType(row[0]);
+          return '<tr><td class="strong">' + esc(row[0]) + '<div class="mini-bar"><span style="width:' + (100 * row[1].n / max) + '%"></span></div></td>' +
+            '<td><span class="type-tag ' + t.toLowerCase() + '">' + t + '</span></td>' +
+            '<td>' + row[1].n + '</td><td>' + row[1].y + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      $('domainFoot').innerHTML = 'Showing the top ' + Math.min(10, list.length) + ' of ' + list.length + ' cited domains in the current filter. Earned publishers dominate citations; ' + esc(ME.name) + ' appeared most often alongside ' + esc(list.filter(function (r) { return sourceType(r[0]) === 'Brand'; })[0] ? list.filter(function (r) { return sourceType(r[0]) === 'Brand'; })[0][0] : 'brand domains') + '.';
+    }
+    function renderTraces(c) {
+      if (!c.qs.length) { $('traceTable').innerHTML = '<div class="empty-state">No questions match the current filter.</div>'; return; }
+      $('traceTable').innerHTML = '<table class="traces"><thead><tr><th>Question</th><th>Stage</th><th>Product</th><th>Your position</th><th>First pick</th><th>Search</th></tr></thead><tbody>' +
+        c.qs.map(function (q) {
+          var r = rankOf(q);
+          var pos = r ? '<span class="pill terracotta">#' + r + '</span>' : q.recommendations.length ? '<span class="pill neutral">Absent</span>' : '<span class="pill neutral">No brands named</span>';
+          var detail = '<div class="trace-detail"><div><span class="detail-label mono">Ordered recommendations &amp; reasons</span><div class="rec-list">' +
+            (q.recommendations.length ? q.recommendations.map(function (x, i) {
+              var me = isMe(x.brand);
+              return '<div class="rec-item' + (me ? ' is-me' : '') + '"><span class="rec-pos">' + (i + 1) + '</span><span><strong>' + esc(x.brand) + '</strong> &middot; ' + esc(x.product) + '<br>' + esc(x.reason) + '</span></div>';
+            }).join('') : '<p style="font-size:13px;color:var(--ink-muted);">This answer named no brands.</p>') +
+            '</div></div><div><span class="detail-label mono">Consulted source URLs (' + q.sources.length + ')</span><div class="src-list">' +
+            (q.sources.length ? q.sources.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + '</a>'; }).join('') : '<span style="font-size:12.5px;color:var(--ink-muted);">No URLs recorded.</span>') +
+            '</div><div style="margin-top:16px;"><span class="pill ' + (q.searched ? 'teal' : 'neutral') + '">' + (q.searched ? 'Web search: yes' : 'Web search: no') + '</span></div></div></div>';
+          return '<tr class="q-row" tabindex="0" role="button" aria-expanded="false"><td class="q-text"><span class="q-chevron">&#9656;</span><span class="mono" style="color:var(--ink-soft);margin-right:8px;">' + esc(q.id) + '</span>' + esc(q.text) + '</td>' +
+            '<td style="text-transform:capitalize">' + esc(q.intent) + '</td><td>' + esc(q.product) + '</td><td>' + pos + '</td><td>' + esc(q.recommendations[0] ? q.recommendations[0].brand : '–') + '</td><td>' + (q.searched ? 'Yes' : 'No') + '</td></tr>' +
+            '<tr class="detail-row" hidden><td colspan="6">' + detail + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      document.querySelectorAll('tr.q-row').forEach(function (row) {
+        var toggle = function () {
+          var d = row.nextElementSibling, open = d.hidden;
+          d.hidden = !open; row.classList.toggle('open', open);
+          row.setAttribute('aria-expanded', String(open));
+        };
+        row.onclick = toggle;
+        row.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+      });
+    }
+    function renderFacts() {
+      var facts = DATA.facts || [];
+      var counts = { ok: 0, unclear: 0, wrong: 0 };
+      facts.forEach(function (f) { counts[f.verdict] = (counts[f.verdict] || 0) + 1; });
+      $('factCount').textContent = counts.ok + ' ok · ' + counts.unclear + ' unclear · ' + counts.wrong + ' wrong';
+      $('factList').innerHTML = facts.map(function (f) {
+        var pill = f.verdict === 'ok' ? '<span class="pill good">&#10003; OK</span>' : f.verdict === 'wrong' ? '<span class="pill bad">&#10007; Wrong</span>' : '<span class="pill ochre">? Unclear</span>';
+        return '<div class="fact-item"><div class="fact-top"><div class="fact-claim">' + esc(f.claim) + '</div>' + pill + '</div><p class="fact-evidence">' + esc(f.site) + '</p></div>';
+      }).join('');
+    }
+    function auditStatus(a) {
+      if (a.ok) return 'passed';
+      var note = String(a.note || '');
+      if (/not checked|not inspected|not verified|inaccessible|could not|not conclusively|unavailable/i.test(note)) return 'unchecked';
+      return 'failed';
+    }
+    function renderAudit() {
+      var items = DATA.audit || [];
+      var count = { passed: 0, failed: 0, unchecked: 0 };
+      items.forEach(function (a) { count[auditStatus(a)]++; });
+      $('auditSummary').innerHTML = '<span class="pill good">' + count.passed + ' Passed</span><span class="pill bad">' + count.failed + ' Needs work</span><span class="pill neutral">' + count.unchecked + ' Not checked</span>';
+      $('auditList').innerHTML = items.map(function (a) {
+        var s = auditStatus(a);
+        var pill = s === 'passed' ? '<span class="pill good">&#10003; Passed</span>' : s === 'failed' ? '<span class="pill bad">Needs work</span>' : '<span class="pill neutral">Not checked</span>';
+        return '<div class="audit-item"><div class="audit-top"><div class="audit-check">' + esc(a.check) + '</div>' + pill + '</div>' + (a.note ? '<p class="audit-note">' + esc(a.note) + '</p>' : '') + '</div>';
+      }).join('');
+    }
+    function renderMethodology() {
+      var ci = DATA.metrics && DATA.metrics.confidence_interval;
+      var cards = [
+        ['01', 'Brand-blind measurement', 'The 36 buying questions did not reveal ' + esc(ME.name) + ' to the assistant. Recommendations were captured in the exact order returned, and citations were kept separate from recommendations.'],
+        ['02', 'Defined metrics &amp; uncertainty', 'Appearance rate uses answers that named at least one brand as its denominator. The Wilson 95% interval (' + (ci ? ci[0] + '–' + ci[1] + '%' : 'n/a') + ') reflects sampling uncertainty only — not engine variability or self-reporting error.'],
+        ['03', 'Source classification', esc(DATA.notes && DATA.notes.source_classification || '') + ' Source types follow Chen et al., arXiv:2509.08919.'],
+        ['04', 'Self-reported evidence', 'Answers and URLs were submitted by the connected AI assistant, not independently re-fetched by the MCP server for this run. Unverified claims are marked unclear and unretrieved technical checks are marked not checked.'],
+        ['05', 'Dynamic data &amp; scope', 'One engine (' + esc(DATA.engine) + '), one run on ' + dateStr + '. Prices, offers, exchange eligibility and stock are time- and PIN-code-sensitive and must be rechecked live before publication.'],
+        ['06', 'Privacy', 'The Run Code is an operational credential and is never included in public reports or shareable links. This report URL is unguessable but public to anyone who has it.']
+      ];
+      $('methodGrid').innerHTML = cards.map(function (c) {
+        return '<div class="card method-card card-hover"><span class="method-num mono">' + c[0] + '</span><h3>' + c[1] + '</h3><p>' + c[2] + '</p></div>';
+      }).join('');
+    }
+    function render() {
+      var c = compute(filtered());
+      renderHeroTags(c); renderKPIs(c); renderDonut(c); renderSOV(c);
+      renderIntent(c); renderMix(c); renderLost(c); renderDomains(c); renderTraces(c);
+    }
+    $('filterIntent').onchange = render;
+    $('filterProduct').onchange = render;
+    $('filterSearch').oninput = function () { searchTerm = this.value.trim().toLowerCase(); render(); };
+    $('filterReset').onclick = function () { $('filterIntent').value = ''; $('filterProduct').value = ''; $('filterSearch').value = ''; searchTerm = ''; showAllSov = false; render(); };
+    $('expandAll').onclick = function () { document.querySelectorAll('tr.detail-row').forEach(function (d) { d.hidden = false; }); document.querySelectorAll('tr.q-row').forEach(function (r) { r.classList.add('open'); r.setAttribute('aria-expanded', 'true'); }); };
+    $('collapseAll').onclick = function () { document.querySelectorAll('tr.detail-row').forEach(function (d) { d.hidden = true; }); document.querySelectorAll('tr.q-row').forEach(function (r) { r.classList.remove('open'); r.setAttribute('aria-expanded', 'false'); }); };
+
+    renderFacts(); renderAudit(); renderMethodology(); render();
+
+    // Scroll reveal
+    var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = document.querySelectorAll('.reveal');
+    if (prefersReduced) { items.forEach(function (el) { el.classList.add('visible'); }); }
+    else {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      items.forEach(function (el) { observer.observe(el); });
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -1,82 +1,1097 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI visibility report (sample)</title>
-<style>
-:root{--bg:#f6f6f5;--card:#fff;--ink:#191919;--sub:#666;--line:#e6e6e4;--s1:#257de0;--s2:#f47230;--s3:#00b894;--o2:#84b9f3;--none:#d4d4d1;--bad:#c22f30;--good:#007a14;color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111;--card:#191919;--ink:#efefef;--sub:#9c9c9c;--line:#2e2e2e;--s1:#338ced;--s2:#e76624;--s3:#00a888;--o2:#1757ac;--none:#444;--bad:#eb6263;--good:#3cc451;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#111;--card:#191919;--ink:#efefef;--sub:#9c9c9c;--line:#2e2e2e;--s1:#338ced;--s2:#e76624;--s3:#00a888;--o2:#1757ac;--none:#444;--bad:#eb6263;--good:#3cc451;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
-main{max-width:1060px;margin:auto;padding:20px 16px 48px}h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 12px}
-.sub{color:var(--sub);font-size:12.5px}.banner{border:1px dashed var(--sub);border-radius:8px;padding:8px 12px;margin:12px 0;font-size:13px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}select{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
-.grid{display:grid;gap:12px;margin-bottom:12px}.k{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
-.grid>*{min-width:0}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
-.big{font-size:32px;font-weight:650}.row{display:grid;grid-template-columns:110px 1fr 120px;gap:8px;align-items:center;margin:7px 0}
-.track{display:flex;gap:2px;height:14px}.track span{display:block;height:100%;border-radius:3px}.r{text-align:right;color:var(--sub);font-size:12.5px}
-.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:10px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
-.donut{display:flex;gap:20px;align-items:center;flex-wrap:wrap}circle[data-t]:hover{opacity:.75}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--sub);font-weight:500}
-tr.q{cursor:pointer}tr.d td{background:var(--bg);font-size:12.5px}.pill{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;white-space:nowrap}
-.lost{border-left:3px solid var(--bad)}.lost h3{font-size:14px;margin:4px 0 8px}.lost p{margin:5px 0;overflow-wrap:anywhere}
-</style></head><body><main>
-<h1 id="title"></h1><div class="sub" id="meta"></div>
-<div class="banner" id="report-banner">One engine, one run. A visibility measure, not a ranking guarantee. Answers and citations are reported by the connected AI and are not independently verified.</div>
-<div class="bar"><select id="fi" aria-label="Intent"></select><select id="fp" aria-label="Product"></select></div>
-<div class="grid k" id="kpis"></div>
-<div class="grid two"><section class="card"><h2>How often you come up</h2><div id="donut"></div></section>
-<section class="card"><h2>Who gets recommended</h2><div id="sov"></div></section></div>
-<div class="grid two"><section class="card"><h2>Appearance by buying stage</h2><div id="intent"></div></section>
-<section class="card"><h2>What the AI cites</h2><div id="mix"></div></section></div>
-<h2 style="margin-top:22px">Where you are losing</h2><div class="grid two" id="lost"></div>
-<section class="card grid"><div><h2>Sites the AI relies on</h2><div class="scroll" id="domains"></div></div></section>
-<section class="card grid"><div><h2>Every question (select a row for detail)</h2><div class="scroll" id="traces"></div></div></section>
-<div class="grid two"><section class="card"><h2>What the AI says about you</h2><div class="sub">Asked separately, after the neutral questions. Not affected by the filters.</div><div id="facts"></div></section>
-<section class="card"><h2>Site checklist</h2><div class="sub">Common good practice, not a proven ranking predictor.</div><div id="audit"></div></section></div>
-<p class="sub">One engine, one run. A visibility measure, not a ranking guarantee. Answers and citations are reported by the user's own AI and are not independently verified. Source types (Brand, Earned, Social) follow Chen et al., arXiv 2509.08919; retailers count as Brand.</p>
-</main><script>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Visibility Report | GEO Probe</title>
+  <meta name="description" content="Evidence-led AI visibility report: brand-blind buying questions, appearance rate, share of voice, citations, diagnosis, and full question traces.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --bg-warm: #f3f1ec;
+      --surface: #ffffff;
+      --surface-alt: #fcfcfa;
+      --ink: #14171f;
+      --ink-muted: #5a6275;
+      --ink-soft: #7a8191;
+      --line: #e4e1d8;
+      --line-light: #eae8e1;
+      --terracotta: #d96b43;
+      --terracotta-soft: #f6ebe7;
+      --ochre: #e09f3e;
+      --ochre-soft: #fbf3e3;
+      --teal: #2a7b76;
+      --teal-soft: #e8f2f1;
+      --sky: #e8f4f8;
+      --daylight: #fdf6e9;
+      --slate: #8792a6;
+      --stone: #d6d2c8;
+      --good: #2f7a5e;
+      --good-soft: #eaf5f0;
+      --warn: #a0681a;
+      --warn-soft: #fbf3e3;
+      --bad: #b5452c;
+      --bad-soft: #fbede9;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(20, 23, 31, 0.04);
+      --shadow-hover: 0 10px 32px rgba(20, 23, 31, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --max: 1360px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px; line-height: 1.7; color: var(--ink); background: var(--bg);
+      -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    }
+    svg { display: block; }
+    a { color: var(--teal); text-decoration: none; text-underline-offset: 3px; }
+    a:hover { text-decoration: underline; }
+    p, h1, h2, h3, h4, h5 { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    button { font: inherit; color: inherit; background: none; border: none; padding: 0; margin: 0; cursor: pointer; }
+    input, select { font: inherit; color: inherit; margin: 0; }
+    .container { width: min(100% - 56px, var(--max)); margin-inline: auto; }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px; line-height: 1.5; letter-spacing: 0.08em;
+      text-transform: uppercase; font-weight: 500;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.025em; line-height: 1.12; font-weight: 700;
+    }
+    h2 { font-size: clamp(28px, 3.6vw, 42px); max-width: 900px; }
+    h3 { font-size: 19px; letter-spacing: -0.015em; font-weight: 650; }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 14px;
+      color: var(--ink-muted); margin-bottom: 18px;
+    }
+    .section-index::before { content: ''; width: 30px; height: 1px; background: var(--terracotta); flex-shrink: 0; }
+    .section-label { color: var(--terracotta); }
+    .section { padding: 84px 0; border-bottom: 1px solid var(--line); }
+    .section-alt { background: #f6f5f1; }
+    .section-header { margin-bottom: 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+    .section-header .lead { font-size: 16px; line-height: 1.85; color: var(--ink-muted); max-width: 680px; margin-top: 16px; }
+    .section-heading-index { min-width: 0; }
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.65s var(--ease), transform 0.65s var(--ease); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Topbar */
+    .topbar {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      background: rgba(250, 249, 246, 0.88);
+      backdrop-filter: saturate(120%) blur(14px);
+      -webkit-backdrop-filter: saturate(120%) blur(14px);
+      border-bottom: 1px solid rgba(228, 225, 216, 0.85);
+    }
+    .topbar-inner {
+      width: min(100% - 56px, var(--max)); margin-inline: auto;
+      min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+    .brand:hover { text-decoration: none; }
+    .brand-mark { width: 32px; height: 32px; flex-shrink: 0; }
+    .brand-name { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .brand-name span { color: var(--ink-muted); font-weight: 500; }
+    .nav { display: flex; align-items: center; gap: 26px; }
+    .nav-link { font-size: 13px; color: var(--ink-muted); text-decoration: none; transition: color .2s ease; }
+    .nav-link:hover { color: var(--ink); text-decoration: none; }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+      font-size: 13px; font-weight: 550; color: var(--ink); background: var(--surface);
+      border: 1px solid #cfcac0; border-radius: 8px; text-decoration: none;
+      transition: all .25s var(--ease); white-space: nowrap;
+    }
+    .nav-cta:hover { border-color: #a8a49a; transform: translateY(-1px); text-decoration: none; }
+    @media (max-width: 900px) { .nav-link { display: none; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      padding: 12px 18px; font-size: 13px; font-weight: 550;
+      border-radius: 8px; border: 1px solid transparent; cursor: pointer;
+      transition: all .25s var(--ease); text-decoration: none; white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-primary:hover { background: #2a2f3a; color: #fff; transform: translateY(-1px); text-decoration: none; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: #cfcac0; }
+    .btn-secondary:hover { border-color: #a8a49a; transform: translateY(-1px); text-decoration: none; }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* Hero */
+    .hero {
+      padding-top: 68px;
+      background:
+        radial-gradient(ellipse 960px 540px at 76% 24%, rgba(232, 244, 248, .95) 0%, rgba(232, 244, 248, 0) 70%),
+        radial-gradient(ellipse 720px 520px at 14% 78%, rgba(253, 246, 233, .95) 0%, rgba(253, 246, 233, 0) 72%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--line); overflow: clip;
+    }
+    .hero-inner {
+      width: min(100% - 56px, var(--max)); margin-inline: auto;
+      padding: 56px 0 52px; display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      gap: 40px; align-items: center;
+    }
+    .hero-kicker { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; color: var(--ink-muted); flex-wrap: wrap; }
+    .kicker-line { width: 28px; height: 1px; background: var(--terracotta); }
+    .hero h1 { font-size: clamp(40px, 5.2vw, 70px); line-height: 1; letter-spacing: -0.04em; font-weight: 800; margin-bottom: 20px; }
+    .hero h1 .soft { color: #6a7080; font-weight: 700; }
+    .hero-lead { font-size: 17px; line-height: 1.85; color: var(--ink-muted); max-width: 620px; margin-bottom: 28px; }
+    .hero-meta { display: flex; gap: 12px 28px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--line); }
+    .meta-item { min-width: 130px; }
+    .meta-item .m-label { display: block; color: var(--ink-soft); margin-bottom: 5px; }
+    .meta-item .m-value { font-size: 14px; font-weight: 550; color: var(--ink); }
+    .hero-visual { position: relative; display: flex; align-items: center; justify-content: center; min-height: 380px; }
+    .hero-visual svg { width: 100%; max-width: 580px; height: auto; filter: drop-shadow(0 18px 36px rgba(20,23,31,.035)); }
+    .visual-tag {
+      position: absolute; background: rgba(255,255,255,.9); backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(228,225,216,.95);
+      padding: 12px 15px; border-radius: 10px; box-shadow: 0 8px 26px rgba(20,23,31,.05);
+    }
+    .visual-tag .t-label { display: block; color: var(--ink-soft); margin-bottom: 3px; }
+    .visual-tag .t-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; }
+    .visual-tag .t-sub { font-size: 11px; color: var(--ink-muted); }
+    .tag-1 { top: 4%; left: 2%; } .tag-2 { top: 16%; right: 0; } .tag-3 { bottom: 8%; left: 4%; }
+    @media (max-width: 1100px) {
+      .hero-inner { grid-template-columns: 1fr; padding: 44px 0 36px; gap: 16px; }
+      .hero-visual { min-height: 320px; max-width: 600px; width: 100%; justify-self: center; }
+    }
+    @media (max-width: 700px) {
+      .visual-tag { padding: 9px 11px; } .visual-tag .t-value { font-size: 14px; }
+      .tag-2 { right: -6px; } .tag-3 { bottom: 2%; }
+    }
+    /* Integrity banner */
+    .integrity-banner {
+      background: #fbf7f1; border-bottom: 1px solid #e9dcc8;
+    }
+    .integrity-inner {
+      width: min(100% - 56px, var(--max)); margin-inline: auto;
+      padding: 18px 0; display: flex; gap: 18px; align-items: flex-start;
+    }
+    .integrity-icon {
+      width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0;
+      background: var(--ochre-soft); color: var(--warn);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .integrity-icon svg { width: 17px; height: 17px; }
+    .integrity-body { font-size: 13.5px; line-height: 1.75; color: #6a5c4b; max-width: 1120px; }
+    .integrity-body strong { color: var(--ink); font-weight: 600; }
+    .integrity-body .mono { color: var(--warn); display: block; margin-bottom: 4px; }
+
+    /* Filter bar */
+    .filter-bar {
+      background: var(--surface); border-bottom: 1px solid var(--line);
+      position: sticky; top: 68px; z-index: 90;
+      box-shadow: 0 4px 12px rgba(20,23,31,.02);
+    }
+    .filter-inner {
+      width: min(100% - 56px, var(--max)); margin-inline: auto;
+      padding: 14px 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .filter-label { color: var(--ink-soft); margin-right: 2px; }
+    .control {
+      min-height: 38px; padding: 7px 30px 7px 12px; font-size: 13px;
+      background: #fbfaf8; border: 1px solid #d9d6ce; border-radius: 7px;
+      outline: none; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6275' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+    }
+    .control:hover { border-color: #b9b5ab; }
+    .control:focus { border-color: #8fbab7; box-shadow: 0 0 0 3px rgba(42,123,118,.08); }
+    .filter-search {
+      min-height: 38px; padding: 7px 12px; font-size: 13px; flex: 1; min-width: 180px; max-width: 340px;
+      background: #fbfaf8; border: 1px solid #d9d6ce; border-radius: 7px; outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .filter-search::placeholder { color: #9aa0aa; }
+    .filter-search:focus { border-color: #8fbab7; box-shadow: 0 0 0 3px rgba(42,123,118,.08); }
+    .filter-reset { font-size: 12.5px; color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; }
+    .filter-reset:hover { color: var(--ink); }
+    .filter-status { margin-left: auto; color: var(--ink-soft); white-space: nowrap; }
+    @media (max-width: 760px) { .filter-status { margin-left: 0; width: 100%; } }
+
+    /* Cards & surfaces */
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0;
+    }
+    .card-hover { transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease); }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: #d2cec4; }
+    .card-head {
+      padding: 26px 28px 20px; display: flex; justify-content: space-between;
+      align-items: flex-start; gap: 16px; flex-wrap: wrap;
+    }
+    .card-head h3 { font-size: 21px; margin-bottom: 5px; }
+    .card-sub { font-size: 13px; color: var(--ink-muted); line-height: 1.65; max-width: 640px; }
+    .card-kicker { color: var(--ink-soft); display: block; margin-bottom: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500;
+      letter-spacing: 0.04em; border-radius: 5px; white-space: nowrap;
+      background: #f3f1ec; color: var(--ink-muted); border: 1px solid #e6e3da;
+    }
+    .pill.terracotta { background: var(--terracotta-soft); color: #a84825; border-color: #eed7ce; }
+    .pill.teal { background: var(--teal-soft); color: #1f635e; border-color: #c9e2e0; }
+    .pill.ochre { background: var(--ochre-soft); color: #8a5a12; border-color: #efdfbc; }
+    .pill.good { background: var(--good-soft); color: #226149; border-color: #cbe4d8; }
+    .pill.bad { background: var(--bad-soft); color: #9a3722; border-color: #f0d2c9; }
+    .pill.neutral { background: #f3f1ec; color: var(--ink-soft); }
+
+    /* KPI grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+    .kpi-card { padding: 26px 26px 24px; position: relative; overflow: hidden; }
+    .kpi-card::after {
+      content: ''; position: absolute; top: 0; right: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent, var(--terracotta)), transparent 78%);
+    }
+    .kpi-label { color: var(--ink-soft); display: block; margin-bottom: 18px; }
+    .kpi-value {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 46px; font-weight: 780;
+      line-height: 1; letter-spacing: -0.04em; color: var(--ink); margin-bottom: 8px;
+    }
+    .kpi-unit { font-size: 24px; color: var(--ink-muted); margin-left: 2px; font-weight: 650; }
+    .kpi-def { font-size: 13px; line-height: 1.72; color: var(--ink-muted); }
+    .kpi-denom {
+      margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line-light);
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-soft);
+      letter-spacing: 0.02em;
+    }
+    .secondary-strip {
+      margin-top: 18px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-alt);
+      overflow: hidden;
+    }
+    .sec-stat { padding: 18px 24px; border-right: 1px solid var(--line); }
+    .sec-stat:last-child { border-right: none; }
+    .sec-stat .s-num { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .sec-stat .s-lbl { font-size: 12px; color: var(--ink-muted); line-height: 1.55; margin-top: 2px; }
+    @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } .secondary-strip { grid-template-columns: repeat(2, minmax(0,1fr)); } .sec-stat:nth-child(2) { border-right: none; } .sec-stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+    @media (max-width: 620px) { .kpi-grid { grid-template-columns: 1fr; } .secondary-strip { grid-template-columns: 1fr; } .sec-stat { border-right: none; border-bottom: 1px solid var(--line); } .sec-stat:last-child { border-bottom: none; } .kpi-value { font-size: 40px; } }
+
+    /* Two-column grids */
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    @media (max-width: 1020px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Donut */
+    .donut-wrap { padding: 4px 28px 28px; display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+    .donut-svg { width: 196px; height: 196px; flex-shrink: 0; }
+    .donut-legend { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 0; }
+    .donut-legend-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--line-light); font-size: 13.5px;
+    }
+    .donut-legend-item:last-child { border-bottom: none; }
+    .dl-left { display: flex; align-items: center; gap: 10px; color: var(--ink-muted); }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .dl-val { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; color: var(--ink); font-size: 15px; letter-spacing: -0.01em; }
+    .dl-val span { font-family: 'Inter', sans-serif; font-weight: 400; font-size: 12px; color: var(--ink-soft); margin-left: 6px; }
+    .card-foot {
+      padding: 16px 28px 22px; border-top: 1px solid var(--line-light);
+      font-size: 12.5px; line-height: 1.75; color: var(--ink-soft);
+    }
+    .card-foot strong { color: var(--ink-muted); font-weight: 600; }
+
+    /* Horizontal bars */
+    .bars { padding: 0 28px 22px; }
+    .bar-row { display: grid; grid-template-columns: 148px minmax(0, 1fr) 116px; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0eee8; }
+    .bar-row:last-child { border-bottom: none; }
+    .bar-row.is-me .bar-name { color: var(--terracotta); font-weight: 650; }
+    .bar-name { font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-name .you-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--terracotta); margin-left: 5px; }
+    .bar-track { height: 12px; background: #eeece7; border-radius: 3px; overflow: hidden; display: flex; }
+    .bar-track span { display: block; height: 100%; transition: width .55s var(--ease); }
+    .bar-note { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--ink-muted); white-space: nowrap; }
+    .stacked-key { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; font-size: 12px; color: var(--ink-muted); }
+    .stacked-key span { display: inline-flex; align-items: center; gap: 7px; }
+    .more-btn { font-size: 12.5px; color: var(--teal); text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; }
+    @media (max-width: 700px) { .bar-row { grid-template-columns: 112px minmax(0,1fr) 88px; gap: 8px; } .bar-note { font-size: 9.5px; } }
+    /* Lost questions */
+    .lost-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .lost-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); border-left: 3px solid var(--terracotta);
+      padding: 26px; display: flex; flex-direction: column; gap: 16px;
+      transition: transform .28s var(--ease), box-shadow .28s var(--ease);
+    }
+    .lost-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+    .lost-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .lost-question {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 17px; font-weight: 650;
+      line-height: 1.45; letter-spacing: -0.015em; color: var(--ink);
+    }
+    .lost-alts { display: flex; flex-direction: column; gap: 9px; }
+    .alt-row { display: flex; gap: 10px; font-size: 13px; line-height: 1.65; color: var(--ink-muted); }
+    .alt-rank {
+      width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0; margin-top: 2px;
+      background: #f3f1ec; color: var(--ink-muted);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    }
+    .alt-row strong { color: var(--ink); font-weight: 600; }
+    .lost-diag { padding: 14px 16px; border-radius: 8px; background: #f8f7f4; border: 1px solid var(--line-light); font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); }
+    .lost-diag p + p { margin-top: 10px; }
+    .lost-diag strong { color: var(--ink); font-weight: 600; }
+    .lost-sources { font-size: 11.5px; color: var(--ink-soft); line-height: 1.7; }
+    @media (max-width: 1020px) { .lost-list { grid-template-columns: 1fr; } }
+
+    /* Tables */
+    .table-scroll { overflow-x: auto; }
+    table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.data th {
+      padding: 13px 20px; text-align: left; color: var(--ink-soft);
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500;
+      letter-spacing: 0.07em; text-transform: uppercase;
+      background: #faf9f6; border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    table.data td { padding: 14px 20px; border-bottom: 1px solid var(--line-light); vertical-align: top; line-height: 1.65; color: var(--ink-muted); }
+    table.data tr:last-child td { border-bottom: none; }
+    table.data td.strong { color: var(--ink); font-weight: 550; }
+    .type-tag { display: inline-block; padding: 3px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: .04em; background: #f3f1ec; color: var(--ink-muted); }
+    .type-tag.brand { background: var(--terracotta-soft); color: #a84825; }
+    .type-tag.earned { background: var(--teal-soft); color: #1f635e; }
+    .mini-bar { height: 4px; background: #eae8e1; border-radius: 2px; margin-top: 6px; overflow: hidden; min-width: 70px; }
+    .mini-bar span { display: block; height: 100%; background: var(--teal); border-radius: 2px; }
+
+    /* Question traces */
+    .trace-actions { display: flex; gap: 10px; align-items: center; }
+    table.traces { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.traces th {
+      padding: 13px 20px; text-align: left; color: var(--ink-soft);
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500;
+      letter-spacing: .07em; text-transform: uppercase; background: #faf9f6;
+      border-bottom: 1px solid var(--line); white-space: nowrap;
+    }
+    table.traces td { padding: 13px 20px; border-bottom: 1px solid var(--line-light); vertical-align: top; color: var(--ink-muted); line-height: 1.6; }
+    tr.q-row { cursor: pointer; transition: background .15s ease; }
+    tr.q-row:hover { background: #faf9f6; }
+    tr.q-row.open { background: #faf9f6; }
+    tr.q-row td.q-text { color: var(--ink); font-weight: 500; min-width: 320px; max-width: 520px; }
+    .q-chevron { display: inline-block; margin-right: 8px; color: var(--ink-soft); transition: transform .2s var(--ease); font-size: 11px; }
+    tr.q-row.open .q-chevron { transform: rotate(90deg); color: var(--terracotta); }
+    tr.detail-row td { background: #fcfcfa; padding: 0 20px 20px 48px; border-bottom: 1px solid var(--line); }
+    .trace-detail { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 28px; padding-top: 6px; }
+    .detail-label { color: var(--ink-soft); display: block; margin-bottom: 10px; }
+    .rec-list { display: flex; flex-direction: column; gap: 8px; }
+    .rec-item { display: flex; gap: 12px; font-size: 12.5px; line-height: 1.65; color: var(--ink-muted); }
+    .rec-item.is-me strong { color: var(--terracotta); }
+    .rec-pos {
+      width: 22px; height: 22px; border-radius: 5px; flex-shrink: 0; margin-top: 1px;
+      background: #f0eee8; color: var(--ink-muted);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    }
+    .rec-item.is-me .rec-pos { background: var(--terracotta-soft); color: #a84825; }
+    .rec-item strong { color: var(--ink); font-weight: 600; }
+    .src-list { display: flex; flex-direction: column; gap: 6px; }
+    .src-list a { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.5; color: var(--teal); word-break: break-all; }
+    .empty-state { padding: 42px 24px; text-align: center; color: var(--ink-muted); font-size: 14px; }
+    @media (max-width: 860px) { .trace-detail { grid-template-columns: 1fr; } tr.detail-row td { padding-left: 24px; } }
+
+    /* Fact checks & audit */
+    .stack { padding: 0 28px 24px; }
+    .fact-item, .audit-item { padding: 16px 0; border-bottom: 1px solid var(--line-light); }
+    .fact-item:last-child, .audit-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .fact-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .fact-claim { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.6; flex: 1; }
+    .fact-evidence { font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); }
+    .audit-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+    .audit-check { font-size: 13.5px; font-weight: 550; color: var(--ink); line-height: 1.55; flex: 1; }
+    .audit-note { font-size: 12.5px; line-height: 1.75; color: var(--ink-muted); }
+    .audit-summary { display: flex; gap: 10px; flex-wrap: wrap; padding: 0 28px 20px; }
+
+    /* Analysis + methodology */
+    .analysis-panel { padding: 32px 34px; border-left: 3px solid var(--teal); }
+    .analysis-panel .card-kicker { color: var(--teal); }
+    .analysis-panel p { font-size: 15px; line-height: 1.9; color: var(--ink-muted); max-width: 980px; }
+    .method-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .method-card { padding: 26px; }
+    .method-num { color: var(--terracotta); display: block; margin-bottom: 14px; }
+    .method-card h3 { font-size: 17px; margin-bottom: 10px; }
+    .method-card p { font-size: 13.5px; line-height: 1.8; color: var(--ink-muted); }
+    @media (max-width: 1020px) { .method-grid { grid-template-columns: 1fr; } }
+
+    /* Footer */
+    .footer { padding: 56px 0 0; background: #f2f0eb; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 40px; padding-bottom: 36px; border-bottom: 1px solid #d9d6ce; flex-wrap: wrap; }
+    .footer-mark-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .footer-name { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    .footer-tagline { font-size: 13.5px; line-height: 1.8; color: var(--ink-muted); max-width: 380px; }
+    .footer-links { display: flex; gap: 56px; flex-wrap: wrap; }
+    .footer-col { display: flex; flex-direction: column; gap: 10px; min-width: 170px; }
+    .footer-label { color: var(--ink-soft); margin-bottom: 6px; display: block; }
+    .footer-col a { font-size: 13.5px; color: var(--ink-muted); text-decoration: none; }
+    .footer-col a:hover { color: var(--ink); text-decoration: underline; }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 16px; padding: 22px 0 36px; flex-wrap: wrap; }
+    .footer-bottom p { color: #7a7f8a; margin: 0; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 4px;
+    }
+    @media (max-width: 700px) {
+      .container, .topbar-inner, .hero-inner, .integrity-inner, .filter-inner { width: min(100% - 40px, var(--max)); }
+      .section { padding: 68px 0; }
+      .card-head { padding: 22px 22px 16px; }
+      .bars, .donut-wrap, .stack { padding-left: 22px; padding-right: 22px; }
+      .analysis-panel { padding: 26px 22px; }
+    }
+    @media print {
+      .topbar { position: static; backdrop-filter: none; }
+      .filter-bar { display: none; }
+      .hero { padding-top: 0; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .card, .lost-card { box-shadow: none; break-inside: avoid; }
+      tr.detail-row { display: table-row !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="GEO Probe visibility report">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="11" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="21" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="16" cy="21" r="7.5" stroke="#D96B43" stroke-width="1.2"/>
+          <circle cx="16" cy="15.5" r="1.8" fill="#14171f"/>
+        </svg>
+        <div class="brand-name">GEO Probe <span>/ Visibility Report</span></div>
+      </a>
+      <nav class="nav" aria-label="Report sections">
+        <a class="nav-link" href="#overview">Overview</a>
+        <a class="nav-link" href="#share-of-voice">Share of voice</a>
+        <a class="nav-link" href="#lost">Opportunities</a>
+        <a class="nav-link" href="#traces">Question traces</a>
+        <a class="nav-link" href="#methodology">Methodology</a>
+        <a class="nav-cta" href="/">Run your own probe <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-kicker mono">
+          <span class="kicker-line"></span>
+          <span>AI Visibility Report</span>
+          <span style="color:#c9c5bc;">/</span>
+          <span>Brand-Blind Probe</span>
+        </div>
+        <h1 id="heroTitle">Your brand <span class="soft">in AI search.</span></h1>
+        <p class="hero-lead" id="heroLead"></p>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 580 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architectural geometric composition of AI recommendation visibility">
+          <defs>
+            <linearGradient id="skyG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e8f4f8" stop-opacity=".9"/>
+              <stop offset="100%" stop-color="#fdf6e9" stop-opacity=".9"/>
+            </linearGradient>
+            <pattern id="gridP" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#dcd9d0" stroke-width=".6" opacity=".55"/>
+            </pattern>
+          </defs>
+          <rect x="36" y="34" width="508" height="344" fill="url(#skyG)"/>
+          <rect x="36" y="34" width="508" height="344" fill="url(#gridP)"/>
+          <rect x="36" y="34" width="508" height="344" fill="none" stroke="#d9d6ce" stroke-width="1"/>
+          <path d="M 36 276 C 150 276, 210 150, 330 150 C 420 150, 470 214, 544 214" fill="none" stroke="#cfcac0" stroke-width="1" stroke-dasharray="5 5"/>
+          <circle cx="262" cy="212" r="112" fill="none" stroke="#14171f" stroke-width="1" opacity=".7"/>
+          <circle cx="332" cy="198" r="82" fill="none" stroke="#d96b43" stroke-width="1.2"/>
+          <circle cx="332" cy="198" r="82" fill="#d96b43" opacity=".035"/>
+          <circle cx="298" cy="252" r="52" fill="none" stroke="#2a7b76" stroke-width="1"/>
+          <circle cx="298" cy="252" r="52" fill="#2a7b76" opacity=".04"/>
+          <circle cx="312" cy="218" r="4.5" fill="#d96b43"/>
+          <circle cx="312" cy="218" r="12" fill="none" stroke="#d96b43" stroke-width=".8" opacity=".5"/>
+          <line x1="132" y1="34" x2="132" y2="378" stroke="#d9d6ce" stroke-width=".8"/>
+          <line x1="448" y1="34" x2="448" y2="378" stroke="#d9d6ce" stroke-width=".8"/>
+          <line x1="36" y1="128" x2="544" y2="128" stroke="#d9d6ce" stroke-width=".8"/>
+          <g transform="translate(420, 282)">
+            <path d="M0 18 L44 0 L88 18 L44 36 Z" fill="#ffffff" stroke="#d9d6ce" stroke-width=".8"/>
+            <path d="M0 18 L0 44 L44 62 L44 36 Z" fill="#f3f1ec" stroke="#d9d6ce" stroke-width=".8"/>
+            <path d="M44 36 L44 62 L88 44 L88 18 Z" fill="#ebe8e1" stroke="#d9d6ce" stroke-width=".8"/>
+          </g>
+          <g stroke="#b8b4aa" stroke-width=".7" fill="none">
+            <line x1="178" y1="150" x2="262" y2="212"/>
+            <line x1="206" y1="288" x2="262" y2="212"/>
+            <line x1="404" y1="150" x2="332" y2="198"/>
+            <line x1="430" y1="270" x2="332" y2="198"/>
+            <line x1="262" y1="212" x2="312" y2="218"/>
+          </g>
+          <g fill="#14171f"><circle cx="178" cy="150" r="2.4"/><circle cx="206" cy="288" r="2.4"/><circle cx="404" cy="150" r="2.4"/><circle cx="430" cy="270" r="2.4"/></g>
+          <text x="56" y="60" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#7a8191" letter-spacing="1.4">BLIND QUESTION SET</text>
+          <text x="360" y="60" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#d96b43" letter-spacing="1.4">BRAND SIGNALS</text>
+          <text x="290" y="334" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#2a7b76" letter-spacing="1.4">CITED SOURCES</text>
+          <path d="M36 50 L36 34 L52 34 M520 34 L544 34 L544 50 M36 362 L36 378 L52 378 M520 378 L544 378 L544 362" fill="none" stroke="#14171f" stroke-width="1"/>
+        </svg>
+        <div class="visual-tag tag-1">
+          <span class="t-label mono">Appearance rate</span>
+          <span class="t-value" id="tagAppearance">–</span>
+          <span class="t-sub" id="tagAppearanceSub"></span>
+        </div>
+        <div class="visual-tag tag-2">
+          <span class="t-label mono">Share of voice</span>
+          <span class="t-value" id="tagSov">–</span>
+          <span class="t-sub" id="tagSovSub"></span>
+        </div>
+        <div class="visual-tag tag-3">
+          <span class="t-label mono">Questions tested</span>
+          <span class="t-value" id="tagQuestions">–</span>
+          <span class="t-sub" id="tagScope"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Integrity banner -->
+  <div class="integrity-banner">
+    <div class="integrity-inner">
+      <div class="integrity-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </div>
+      <div class="integrity-body">
+        <span class="mono" id="noticeLabel">Methodology notice</span>
+        <strong>One engine, one run. A visibility measure, not a ranking guarantee.</strong> Answers and citations are self-reported by the connected AI and were not independently verified with an individual web search for every question. Treat this dataset as a structured experiment, not a certified benchmark.
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar" role="region" aria-label="Report filters">
+    <div class="filter-inner">
+      <span class="filter-label mono">Filter</span>
+      <select class="control" id="filterIntent" aria-label="Filter by buying stage">
+        <option value="">All buying stages</option>
+        <option value="informational">Informational</option>
+        <option value="consideration">Consideration</option>
+        <option value="transactional">Transactional</option>
+      </select>
+      <select class="control" id="filterProduct" aria-label="Filter by product">
+        <option value="">All products</option>
+      </select>
+      <input class="filter-search" id="filterSearch" type="search" placeholder="Search questions or recommendations…" aria-label="Search questions">
+      <button type="button" class="filter-reset" id="filterReset">Reset</button>
+      <span class="filter-status mono" id="filterStatus"></span>
+    </div>
+  </div>
+  <!-- Overview -->
+  <section class="section" id="overview">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>01</span><span class="section-label">Overview</span></div>
+          <h2 id="overviewHeading">How often does AI recommend your brand?</h2>
+          <p class="lead">Four metrics, each with an explicit definition and denominator. No arbitrary composite score. Filters above recalculate every figure live.</p>
+        </div>
+      </div>
+      <div class="kpi-grid reveal" id="kpiGrid"></div>
+      <div class="secondary-strip reveal" id="secondaryStrip"></div>
+    </div>
+  </section>
+
+  <!-- Distribution & Share of voice -->
+  <section class="section section-alt" id="share-of-voice">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>02</span><span class="section-label">Recommendation share</span></div>
+          <h2>Where you appear, and who appears instead.</h2>
+          <p class="lead">Appearance distribution across named-answer questions, followed by brand share of recommendation slots.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Appearance distribution</span><h3> Presence in named answers</h3></div>
+            <span class="pill neutral" id="donutDenom"></span>
+          </div>
+          <div class="donut-wrap" id="donutWrap"></div>
+          <div class="card-foot" id="donutFoot"></div>
+        </div>
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Share of voice</span><h3>Who gets recommended</h3></div>
+            <span class="pill neutral">Recommendation slots</span>
+          </div>
+          <div class="bars" id="sovBars"></div>
+          <div class="card-foot"><strong>Definition:</strong> Share of total brand recommendation slots across answers that named at least one brand. A slot counts each brand mention in order, not questions with a mention and not weighted positions.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Intent & Source mix -->
+  <section class="section" id="intent">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>03</span><span class="section-label">Intent &amp; sources</span></div>
+          <h2>Which buying stages and sources matter?</h2>
+          <p class="lead">Brand appearance by buying stage, and the classification of cited domains across stages.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Intent breakdown</span><h3>Appearance by buying stage</h3></div>
+          </div>
+          <div class="bars" id="intentBars"></div>
+          <div class="card-foot">Small groups should be read as directional hints, not stable rates. A single run on one engine cannot establish a trend.</div>
+        </div>
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Source mix by intent</span><h3>What the AI cites</h3></div>
+          </div>
+          <div class="bars" id="mixBars"></div>
+          <div class="card-foot" id="mixFoot"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lost questions -->
+  <section class="section section-alt" id="lost">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>04</span><span class="section-label">Where you are losing</span></div>
+          <h2>High-intent gaps worth fixing first.</h2>
+          <p class="lead">Questions where the brand was absent or ranked below the top three, with recommended alternatives, cited domains, and site-level diagnosis.</p>
+        </div>
+      </div>
+      <div class="lost-list reveal" id="lostList"></div>
+    </div>
+  </section>
+
+  <!-- Cited domains + analysis -->
+  <section class="section" id="domains">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>05</span><span class="section-label">Cited domains</span></div>
+          <h2>Which sites the AI relies on.</h2>
+          <p class="lead">Top cited domains across the filtered question set, with source classification and co-occurrence with brand appearances.</p>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="card-head">
+          <div><span class="card-kicker mono">Domain evidence</span><h3>Most-cited sites</h3></div>
+          <span class="pill neutral" id="domainCount"></span>
+        </div>
+        <div class="table-scroll" id="domainTable"></div>
+        <div class="card-foot" id="domainFoot"></div>
+      </div>
+      <div class="card analysis-panel reveal" style="margin-top:20px;" id="analysisCard">
+        <span class="card-kicker mono">Diagnosis summary</span>
+        <h3 style="margin-bottom:14px;">What the evidence suggests</h3>
+        <p id="analysisText"></p>
+      </div>
+    </div>
+  </section>
+  <!-- Question traces -->
+  <section class="section section-alt" id="traces">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>06</span><span class="section-label">Question traces</span></div>
+          <h2>Every question, fully inspectable.</h2>
+          <p class="lead">Select any row to see the ordered recommendations, stated reasons, search status, brand position, and the actual source URLs recorded for that answer.</p>
+        </div>
+        <div class="trace-actions">
+          <button type="button" class="btn btn-secondary" id="expandAll">Expand all</button>
+          <button type="button" class="btn btn-secondary" id="collapseAll">Collapse all</button>
+        </div>
+      </div>
+      <div class="card reveal">
+        <div class="table-scroll" id="traceTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fact checks & site checklist -->
+  <section class="section" id="diagnosis">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>07</span><span class="section-label">Diagnosis</span></div>
+          <h2>Claim checks and site audit.</h2>
+          <p class="lead">Asked separately after the neutral questions. Verdicts compare AI-generated claims with what was actually inspected on the website.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Fact checks</span><h3>What the AI says about you</h3><p class="card-sub" style="margin-top:8px;">Not affected by report filters.</p></div>
+            <span class="pill neutral" id="factCount"></span>
+          </div>
+          <div class="stack" id="factList"></div>
+        </div>
+        <div class="card reveal">
+          <div class="card-head">
+            <div><span class="card-kicker mono">Site checklist</span><h3>Observed signals &amp; unverified items</h3><p class="card-sub" style="margin-top:8px;">Common good practice, not a proven ranking predictor. Unchecked items are never counted as failures.</p></div>
+          </div>
+          <div class="audit-summary" id="auditSummary"></div>
+          <div class="stack" id="auditList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Methodology -->
+  <section class="section section-alt" id="methodology">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-heading-index">
+          <div class="section-index mono"><span>08</span><span class="section-label">Methodology &amp; limitations</span></div>
+          <h2>How this report was built, and what it cannot prove.</h2>
+          <p class="lead">A structured experiment with transparent limits. Every number is tied to the submitted answer dataset.</p>
+        </div>
+      </div>
+      <div class="method-grid reveal" id="methodGrid"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-mark-row">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="11" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+            <circle cx="21" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+            <circle cx="16" cy="21" r="7.5" stroke="#D96B43" stroke-width="1.2"/>
+            <circle cx="16" cy="15.5" r="1.8" fill="#14171f"/>
+          </svg>
+          <span class="footer-name">GEO Probe</span>
+        </div>
+        <p class="footer-tagline">A structured research and diagnosis product for brand visibility in AI-generated recommendations. Evidence over manufactured metrics.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <span class="footer-label mono">This project</span>
+          <a href="/">Get free access</a>
+          <a href="/handoff.html">v2 handoff report</a>
+          <a href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label mono">Report</span>
+          <a href="#overview">Overview</a>
+          <a href="#traces">Question traces</a>
+          <a href="#methodology">Methodology</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="mono">GEO Probe / Visibility Probe MCP &middot; Generated from probe data</p>
+      <p class="mono">No Run Code or private credentials included</p>
+    </div>
+  </footer>
+
+  <script>
 const SAMPLE_DATA={"sample": true, "probe_code": "7KQ2-SAMPLE", "run_date": "2026-12-14", "engine": "Claude", "business": {"name": "Deskwell", "domain": "deskwell.example", "summary": "Standing desks and monitor arms sold online in India", "aliases": ["Deskwell", "Desk Well"], "products": ["Rise", "Nook", "Arm"]}, "brand_domains": ["deskwell.example", "ergonaut.example", "uplane.example", "tallboy.example", "standry.example", "marketplace.example"], "social_domains": ["forum.example"], "questions": [{"id": "q01", "intent": "informational", "product": "Rise", "text": "Are electric standing desks worth it for someone working 9 hours a day?", "searched": true, "recommendations": [], "sources": ["https://healthdesk-journal.example/standing-evidence", "https://forum.example/r/desksetups/412"]}, {"id": "q02", "intent": "informational", "product": "Rise", "text": "What should I check before buying a standing desk in India?", "searched": true, "recommendations": [{"brand": "Ergonaut", "product": "Flex Pro", "reason": "5-year motor warranty stated on product page"}, {"brand": "Uplane", "product": "U2", "reason": "dual motor, 120 kg load rating"}, {"brand": "Deskwell", "product": "Rise", "reason": "mentioned for cable tray"}, {"brand": "Standry", "product": "Basic", "reason": "lowest price with memory presets"}], "sources": ["https://gadgetverdict.example/standing-desk-guide", "https://ergonaut.example/flex-pro", "https://forum.example/r/desksetups/388"]}, {"id": "q03", "intent": "informational", "product": "Nook", "text": "How do I set up an ergonomic workspace in a small bedroom?", "searched": true, "recommendations": [{"brand": "Tallboy", "product": "Compact 100", "reason": "fits 100 cm walls, dimensions listed"}, {"brand": "Ergonaut", "product": "Flex Pro", "reason": "5-year motor warranty stated on product page"}], "sources": ["https://homeoffice-weekly.example/small-rooms", "https://tallboy.example/compact-100"]}, {"id": "q04", "intent": "informational", "product": "Arm", "text": "Do monitor arms actually help with neck pain?", "searched": true, "recommendations": [{"brand": "Uplane", "product": "U2", "reason": "dual motor, 120 kg load rating"}, {"brand": "Deskwell", "product": "Arm", "reason": "clamps to thin tabletops"}, {"brand": "Ergonaut", "product": "Flex Pro", "reason": "5-year motor warranty stated on product page"}], "sources": ["https://healthdesk-journal.example/monitor-height", "https://deskwell.example/arm"]}, {"id": "q05", "intent": "consideration", "product": "Rise", "text": "Best electric standing desk under ₹30,000", "searched": true, "recommendations": [{"brand": "Ergonaut", "product": "Flex Pro", "reason": "5-year motor warranty stated on product page"}, {"brand": "Deskwell", "product": "Rise", "reason": "good value for a dual motor"}, {"brand": "Uplane", "product": "U2", "reason": "dual motor, 120 kg load rating"}, {"brand": "Standry", "product": "Basic", "reason": "lowest price with memory presets"}], "sources": ["https://gadgetverdict.example/best-under-30000", "https://deskreview.example/top-picks", "https://deskwell.example/rise"]}, {"id": "q06", "intent": "consideration", "product": "Nook", "text": "Best standing desk under ₹25,000 for a small room", "searched": true, "recommendations": [{"brand": "Tallboy", "product": "Compact 100", "reason": "fits 100 cm walls, dimensions listed"}, {"brand": "Ergonaut", "product": "Flex Pro", "reason": "5-year motor warranty stated on product page"}, {"brand": "Standry", "product": "Basic", "reason": "lowest price with memory presets"}], "sources": ["https://homeoffice-weekly.example/small-rooms", "https://deskreview.example/compact-desks"]}, {"id": "q07", "intent": "consideration", "product": "Rise", "text": "Which standing desks have the most reliable motors?", "searched": true, "recommendations": [{"brand": "Ergonaut", "product": "Flex Pro", "reason": "5-year motor warranty stated on product page"}, {"brand": "Uplane", "product": "U2", "reason": "dual motor, 120 kg load rating"}, {"brand": "Tallboy", "product": "Compact 100", "reason": "fits 100 cm walls, dimensions listed"}, {"brand": "Deskwell", "product": "Rise", "reason": "few long-term reviews found"}], "sources": ["https://deskreview.example/motor-test", "https://forum.example/r/desksetups/501", "https://ergonaut.example/warranty"]}, {"id": "q08", "intent": "consideration", "product": "Arm", "text": "Best single monitor arm for a 27 inch screen in India", "searched": true, "recommendations": [{"brand": "Uplane", "product": "U2", "reason": "dual motor, 120 kg load rating"}, {"brand": "Ergonaut", "product": "Flex Pro", "reason": "5-year motor warranty stated on product page"}, {"brand": "Tallboy", "product": "Compact 100", "reason": "fits 100 cm walls, dimensions listed"}], "sources": ["https://gadgetverdict.example/monitor-arms", "https://marketplace.example/monitor-arms"]}, {"id": "q09", "intent": "transactional", "product": "Rise", "text": "Where can I buy a standing desk with a warranty in Bengaluru?", "searched": true, "recommendations": [{"brand": "Ergonaut", "product": "Flex Pro", "reason": "5-year motor warranty stated on product page"}, {"brand": "Standry", "product": "Basic", "reason": "lowest price with memory presets"}, {"brand": "Uplane", "product": "U2", "reason": "dual motor, 120 kg load rating"}], "sources": ["https://ergonaut.example/stores", "https://marketplace.example/standing-desks", "https://standry.example/basic"]}, {"id": "q10", "intent": "transactional", "product": "Nook", "text": "Buy a compact standing desk online with free installation", "searched": true, "recommendations": [{"brand": "Tallboy", "product": "Compact 100", "reason": "fits 100 cm walls, dimensions listed"}, {"brand": "Standry", "product": "Basic", "reason": "lowest price with memory presets"}], "sources": ["https://tallboy.example/compact-100", "https://marketplace.example/standing-desks"]}, {"id": "q11", "intent": "transactional", "product": "Rise", "text": "Standing desk with no-cost EMI and quick delivery", "searched": true, "recommendations": [{"brand": "Uplane", "product": "U2", "reason": "dual motor, 120 kg load rating"}, {"brand": "Ergonaut", "product": "Flex Pro", "reason": "5-year motor warranty stated on product page"}, {"brand": "Deskwell", "product": "Rise", "reason": "EMI listed at checkout"}], "sources": ["https://uplane.example/u2", "https://marketplace.example/standing-desks", "https://deskwell.example/rise"]}, {"id": "q12", "intent": "transactional", "product": "Arm", "text": "Order a clamp-on monitor arm that fits a thin desk", "searched": true, "recommendations": [{"brand": "Deskwell", "product": "Arm", "reason": "clamps from 10 mm, stated clearly"}, {"brand": "Uplane", "product": "U2", "reason": "dual motor, 120 kg load rating"}], "sources": ["https://deskwell.example/arm", "https://marketplace.example/monitor-arms"]}], "diagnoses": {"q06": {"on_site": "The Nook page gives no width or depth in text; dimensions are only inside an image.", "try": "Write dimensions and 'fits a 100 cm wall' on the page. Ask deskreview.example to include Nook."}, "q09": {"on_site": "No page mentions Bengaluru, showrooms or delivery cities.", "try": "Publish delivery cities and warranty terms as page text."}, "q10": {"on_site": "Free installation appears in the FAQ, not on the Nook product page.", "try": "State free installation on the product page and in product markup."}, "q07": {"on_site": "Warranty length is only in a PDF.", "try": "Put motor warranty and load rating on the Rise page."}, "q08": {"on_site": "Arm page does not state supported screen sizes.", "try": "List screen size, weight and VESA support. Pitch gadgetverdict.example."}}, "facts": [{"claim": "Rise costs ₹34,999", "site": "Site says ₹29,999", "verdict": "wrong"}, {"claim": "Rise has a 3-year warranty", "site": "Warranty PDF says 5 years", "verdict": "wrong"}, {"claim": "Nook ships across India", "site": "Matches shipping page", "verdict": "ok"}], "audit": [{"check": "AI crawlers allowed in robots.txt", "ok": true}, {"check": "Product markup with price and availability", "ok": false}, {"check": "Warranty and dimensions as page text", "ok": false}, {"check": "FAQ markup", "ok": true}, {"check": "Comparison table or 'best for' statements", "ok": false}, {"check": "llms.txt present", "ok": false}]};
-const DATA=window.REPORT_DATA || SAMPLE_DATA;
-const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return 'invalid'}};
-const me=DATA.business, isMe=b=>me.aliases.some(a=>a.toLowerCase()===b.toLowerCase());
-const rank=q=>{const i=q.recommendations.findIndex(r=>isMe(r.brand));return i<0?null:i+1};
-const hasDomain=(d,list)=>list.some(x=>d===x||d.endsWith('.'+x));const type=d=>hasDomain(d,DATA.brand_domains)?'Brand':hasDomain(d,DATA.social_domains)?'Social':'Earned';
-const pct=(a,b)=>b?Math.round(100*a/b):0;
-function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,d=1+z*z/n,c=p+z*z/(2*n),h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));return[Math.round(100*(c-h)/d),Math.round(100*(c+h)/d)]}
-const INT=['informational','consideration','transactional'];
-const bar=(label,segs,note)=>`<div class="row"><div>${esc(label)}</div><div class="track">${segs.map(([w,c,t])=>w?`<span style="width:${w}%;background:var(${c})" title="${esc(t)}"></span>`:'').join('')}</div><div class="r">${esc(note)}</div></div>`;
-const legend=l=>`<div class="leg">${l.map(([c,t])=>`<span><i style="background:var(${c})"></i>${esc(t)}</span>`).join('')}</div>`;
-function render(){
- const qs=DATA.questions.filter(q=>(!$('fi').value||q.intent===$('fi').value)&&(!$('fp').value||q.product===$('fp').value));
- const named=qs.filter(q=>q.recommendations.length), hit=named.filter(rank), top=hit.filter(q=>rank(q)<=3).length, n=named.length;
- const avg=hit.length?(hit.reduce((s,q)=>s+rank(q),0)/hit.length).toFixed(1):'–';
- const brands={};named.forEach(q=>q.recommendations.forEach((r,i)=>{const b=brands[r.brand]??={c:0,s:0};b.c++;b.s+=i+1}));
- const total=Object.values(brands).reduce((s,b)=>s+b.c,0), mine=Object.entries(brands).filter(([k])=>isMe(k)).reduce((s,[,b])=>s+b.c,0);
- const cited=qs.filter(q=>q.sources.some(u=>{const d=host(u);return d===me.domain||d.endsWith('.'+me.domain)})).length, ci=wilson(hit.length,n);
- $('kpis').innerHTML=[['Appearance rate',n?pct(hit.length,n)+'%':'–',`${hit.length} of ${n} answers that named brands. Likely range ${ci[0]}–${ci[1]}%`],['Average position',avg,'When you are listed. 1 is best'],['Share of voice',pct(mine,total)+'%',`${mine} of ${total} brand mentions`],['Your site cited',pct(cited,qs.length)+'%',`${cited} of ${qs.length} answers`]].map(([a,b,c])=>`<div class="card"><div class="sub">${a}</div><div class="big">${b}</div><div class="sub">${c}</div></div>`).join('');
- const parts=[['Top 3',top,'--s1'],['Listed 4th or lower',hit.length-top,'--o2'],['Not mentioned',n-hit.length,'--none']];let off=0;
- $('donut').innerHTML=n?`<div class="donut"><svg width="180" height="180" viewBox="0 0 42 42" role="img" aria-label="${parts.map(p=>p[0]+' '+p[1]).join(', ')}">${parts.map(([t,v,c])=>{if(!v)return'';const l=100*v/n,o=25-off;off+=l;return`<circle data-t r="15.915" cx="21" cy="21" fill="none" stroke="var(${c})" stroke-width="6" stroke-dasharray="${Math.max(l-.6,.1)} ${100-l+.6}" stroke-dashoffset="${o}"><title>${t}: ${v} of ${n}</title></circle>`}).join('')}<text x="21" y="23" text-anchor="middle" font-size="7" font-weight="600" fill="var(--ink)">${hit.length}/${n}</text></svg><div>${parts.map(([t,v,c])=>`<div class="leg"><span><i style="background:var(${c})"></i>${t}: <b>${v}</b> (${pct(v,n)}%)</span></div>`).join('')}</div></div>`:'<div class="sub">No answers named a brand for this filter.</div>';
- const sv=Object.entries(brands).sort((a,b)=>b[1].c-a[1].c),mx=sv[0]?.[1].c||1;
- $('sov').innerHTML=sv.map(([k,b])=>bar(isMe(k)?k+' (you)':k,[[100*b.c/mx,isMe(k)?'--s1':'--none',`${k}: ${b.c} answers`]],`${b.c} of ${n} · avg #${(b.s/b.c).toFixed(1)}`)).join('');
- $('intent').innerHTML=INT.map(i=>{const g=named.filter(q=>q.intent===i),h=g.filter(rank).length;return bar(i,[[pct(h,g.length),'--s1',`${h} of ${g.length}`]],g.length?`${h} of ${g.length}`:'no data')}).join('')+'<div class="sub">Small groups: read these as hints, not rates.</div>';
- const T=['Brand','Earned','Social'],C=['--s1','--s2','--s3'];
- $('mix').innerHTML=[['All',qs],...INT.map(i=>[i,qs.filter(q=>q.intent===i)])].map(([l,g])=>{const ds=g.flatMap(q=>q.sources.map(u=>type(host(u))));return bar(l,T.map((t,i)=>{const v=pct(ds.filter(x=>x===t).length,ds.length);return[v,C[i],`${t}: ${v}%`]}),T.map(t=>pct(ds.filter(x=>x===t).length,ds.length)).join(' / ')+'%')}).join('')+legend(T.map((t,i)=>[C[i],t]));
- const order={transactional:0,consideration:1,informational:2};
- const lost=named.filter(q=>!rank(q)||rank(q)>3).sort((a,b)=>(!!DATA.diagnoses[b.id]-!!DATA.diagnoses[a.id])||order[a.intent]-order[b.intent]).slice(0,4);
- $('lost').innerHTML=lost.map(q=>{const d=DATA.diagnoses[q.id],w=q.recommendations.filter(r=>!isMe(r.brand)).slice(0,2);return`<article class="card lost"><span class="pill">${q.intent}</span> <span class="pill">${rank(q)?'you are #'+rank(q):'not mentioned'}</span><h3>“${esc(q.text)}”</h3>${w.map(r=>`<p><b>${esc(r.brand)} ${esc(r.product)}</b>: ${esc(r.reason)}</p>`).join('')}<p class="sub">Cited: ${q.sources.map(u=>esc(host(u))).join(', ')}</p>${d?`<p><b>On your site:</b> ${esc(d.on_site)}</p><p><b>Try:</b> ${esc(d.try)}</p>`:''}</article>`}).join('')||'<div class="sub">No lost questions for this filter.</div>';
- const dom={};qs.forEach(q=>[...new Set(q.sources.map(host))].forEach(d=>{const x=dom[d]??={n:0,y:0};x.n++;if(rank(q))x.y++}));
- $('domains').innerHTML=`<table><tr><th>Site</th><th>Type</th><th>Answers citing it</th><th>Of those, you appeared</th></tr>${Object.entries(dom).sort((a,b)=>b[1].n-a[1].n).slice(0,8).map(([d,x])=>`<tr><td>${esc(d)}</td><td>${type(d)}</td><td>${x.n}</td><td>${x.y}</td></tr>`).join('')}</table>`;
- $('traces').innerHTML=`<table><tr><th>Question</th><th>Stage</th><th>Product</th><th>Your position</th><th>First pick</th></tr>${qs.map(q=>`<tr class="q" tabindex="0"><td>${esc(q.text)}</td><td>${q.intent}</td><td>${esc(q.product)}</td><td>${rank(q)?'#'+rank(q):q.recommendations.length?'absent':'no brands named'}</td><td>${esc(q.recommendations[0]?.brand||'–')}</td></tr><tr class="d" hidden><td colspan="5">${q.recommendations.map((r,i)=>`${i+1}. <b>${esc(r.brand)}</b> ${esc(r.product)}: ${esc(r.reason)}`).join('<br>')}<div class="sub">${q.sources.map(esc).join('<br>')}</div></td></tr>`).join('')}</table>`;
- document.querySelectorAll('tr.q').forEach(r=>{r.onclick=()=>r.nextElementSibling.hidden^=1;r.onkeydown=e=>{if(e.key==='Enter')r.click()}});
-}
-$('title').textContent=me.name+': AI visibility';
-if(DATA.sample){$('report-banner').textContent='Sample data. Deskwell, its competitors and every website here are invented to show the report layout.';}else{$('report-banner').textContent='One engine, one run. A visibility measure, not a ranking guarantee. Answers and citations are self-reported by the connected AI and are not independently verified.';}document.title=me.name+': AI visibility report';
-$('meta').textContent=`${me.domain} · ${me.summary} · ${DATA.engine} · ${DATA.questions.length}-question ${DATA.size||'quick'} probe · ${DATA.run_date}`;
-$('fi').innerHTML='<option value="">All buying stages</option>'+INT.map(i=>`<option>${i}</option>`).join('');
-$('fp').innerHTML='<option value="">All products</option>'+me.products.map(i=>`<option>${esc(i)}</option>`).join('');
-$('fi').onchange=$('fp').onchange=render;
-$('facts').innerHTML=DATA.facts.map(f=>`<p><b style="color:var(${f.verdict==='ok'?'--good':f.verdict==='unclear'?'--none':'--bad'})">${f.verdict==='ok'?'✓ Correct':f.verdict==='unclear'?'? Unclear':'✕ Wrong'}</b> ${esc(f.claim)}<br><span class="sub">${esc(f.site)}</span></p>`).join('');
-$('audit').innerHTML=DATA.audit.map(a=>`<p><b style="color:var(${a.ok?'--good':'--bad'})">${a.ok?'✓ Pass':'✕ Missing'}</b> ${esc(a.check)}</p>`).join('');
-$('analysis').textContent=DATA.analysis||'';if(!DATA.analysis)$('analysis-card').hidden=true;
-render();
-</script></body></html>
+</script>
+  <script>
+  (function () {
+    var DATA = window.REPORT_DATA || SAMPLE_DATA;
+    var ME = DATA.business;
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+    var host = function (u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'invalid'; } };
+    var pct = function (a, b) { return b ? Math.round(100 * a / b) : 0; };
+    var isMe = function (b) { return (ME.aliases || [ME.name]).some(function (a) { return a.toLowerCase() === String(b).toLowerCase(); }); };
+    var rankOf = function (q) { var i = q.recommendations.findIndex(function (r) { return isMe(r.brand); }); return i < 0 ? null : i + 1; };
+    var hasDomain = function (d, list) { return (list || []).some(function (x) { return d === x || d.endsWith('.' + x); }); };
+    var sourceType = function (d) { return hasDomain(d, DATA.brand_domains) ? 'Brand' : hasDomain(d, DATA.social_domains) ? 'Social' : 'Earned'; };
+    var wilson = function (k, n) {
+      if (!n) return [0, 0];
+      var z = 1.96, p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n);
+      var h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+      return [Math.round(100 * (c - h) / d), Math.round(100 * (c + h) / d)];
+    };
+    var INT = ['informational', 'consideration', 'transactional'];
+    var COLORS = { Top3: 'var(--teal)', Lower: 'var(--ochre)', Absent: 'var(--stone)', Brand: '#d96b43', Earned: '#2a7b76', Social: '#e09f3e' };
+    var showAllSov = false;
+    var searchTerm = '';
+
+    // Static header content
+    document.title = ME.name + ' — AI Visibility Report | GEO Probe';
+    $('heroTitle').innerHTML = esc(ME.name) + ' <span class="soft">in AI search.</span>';
+    $('heroLead').textContent = ME.summary + ' A ' + DATA.questions.length + '-question brand-blind probe on ' + DATA.engine + ' measured how often ' + ME.name + ' was recommended, where it ranked, and which sources shaped the answers.';
+    $('overviewHeading').textContent = 'How often does AI recommend ' + ME.name + '?';
+    $('tagQuestions').textContent = DATA.questions.length;
+    $('tagScope').textContent = (DATA.size || 'full') + ' scope · ' + DATA.engine;
+    var dateStr = String(DATA.run_date).slice(0, 10);
+    $('heroMeta').innerHTML = [
+      ['Brand domain', ME.domain], ['Engine', DATA.engine], ['Probe date', dateStr],
+      ['Scope', DATA.questions.length + '-question ' + (DATA.size || 'full')], ['Market', ME.market]
+    ].map(function (m) { return '<div class="meta-item"><span class="m-label mono">' + esc(m[0]) + '</span><div class="m-value">' + esc(m[1]) + '</div></div>'; }).join('');
+    $('filterProduct').innerHTML = '<option value="">All products</option>' + ME.products.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('');
+    if (DATA.sample) {
+      $('noticeLabel').textContent = 'Sample data';
+      document.querySelector('.integrity-body strong').textContent = 'This sample uses an invented brand, competitors and websites to demonstrate the report layout.';
+      document.querySelector('.integrity-body').append(' No real brand was probed for this sample.');
+    }
+    $('analysisText').textContent = DATA.analysis || '';
+    if (!DATA.analysis) $('analysisCard').hidden = true;
+
+    function filtered() {
+      var fi = $('filterIntent').value, fp = $('filterProduct').value;
+      return DATA.questions.filter(function (q) {
+        if (fi && q.intent !== fi) return false;
+        if (fp && q.product !== fp) return false;
+        if (searchTerm) {
+          var hay = [q.text, q.product, q.intent].concat(q.recommendations.map(function (r) { return r.brand + ' ' + r.product + ' ' + r.reason; })).join(' ').toLowerCase();
+          if (hay.indexOf(searchTerm) === -1) return false;
+        }
+        return true;
+      });
+    }
+    function compute(qs) {
+      var named = qs.filter(function (q) { return q.recommendations.length > 0; });
+      var hit = named.filter(function (q) { return rankOf(q) !== null; });
+      var top = hit.filter(function (q) { return rankOf(q) <= 3; }).length;
+      var avg = hit.length ? (hit.reduce(function (s, q) { return s + rankOf(q); }, 0) / hit.length).toFixed(1) : '–';
+      var brands = {};
+      named.forEach(function (q) { q.recommendations.forEach(function (r, i) { var b = brands[r.brand] || (brands[r.brand] = { c: 0, s: 0 }); b.c++; b.s += i + 1; }); });
+      var total = Object.keys(brands).reduce(function (s, k) { return s + brands[k].c; }, 0);
+      var mine = Object.keys(brands).reduce(function (s, k) { return s + (isMe(k) ? brands[k].c : 0); }, 0);
+      var cited = qs.filter(function (q) { return q.sources.some(function (u) { var d = host(u); return d === ME.domain || d.endsWith('.' + ME.domain); }); }).length;
+      return { qs: qs, named: named, hit: hit, top: top, avg: avg, brands: brands, total: total, mine: mine, cited: cited, ci: wilson(hit.length, named.length) };
+    }
+
+    function renderHeroTags(c) {
+      $('tagAppearance').textContent = c.named.length ? pct(c.hit.length, c.named.length) + '%' : '–';
+      $('tagAppearanceSub').textContent = c.hit.length + ' of ' + c.named.length + ' named answers';
+      $('tagSov').textContent = c.total ? pct(c.mine, c.total) + '%' : '–';
+      $('tagSovSub').textContent = c.mine + ' of ' + c.total + ' brand slots';
+    }
+    function renderKPIs(c) {
+      var unfiltered = c.qs.length === DATA.questions.length;
+      var cards = [
+        ['Appearance rate', (c.named.length ? pct(c.hit.length, c.named.length) + '%' : '–'),
+         'Share of answers that named brands where ' + esc(ME.name) + ' was recommended.',
+         c.hit.length + ' of ' + c.named.length + ' named answers' + (unfiltered ? ' · 95% CI ' + c.ci[0] + '–' + c.ci[1] + '%' : ''), '#d96b43'],
+        ['Average position', c.avg,
+         'Mean recommendation rank when ' + esc(ME.name) + ' appeared. Lower is better.',
+         'Denominator: ' + c.hit.length + ' appearances · 1 is best', '#e09f3e'],
+        ['Share of voice', (c.total ? pct(c.mine, c.total) + '%' : '–'),
+         'Share of all brand recommendation slots held by ' + esc(ME.name) + '.',
+         c.mine + ' of ' + c.total + ' brand slots', '#8792a6'],
+        ['Citation rate', (c.qs.length ? pct(c.cited, c.qs.length) + '%' : '–'),
+         'Share of answers citing ' + esc(ME.domain) + ' as a source.',
+         c.cited + ' of ' + c.qs.length + ' answers', '#2a7b76']
+      ];
+      $('kpiGrid').innerHTML = cards.map(function (k) {
+        return '<div class="card kpi-card card-hover reveal" style="--accent:' + k[4] + '">' +
+          '<span class="kpi-label mono">' + k[0] + '</span>' +
+          '<div class="kpi-value">' + k[1].replace(/%$/, '<span class="kpi-unit">%</span>') + '</div>' +
+          '<p class="kpi-def">' + k[2] + '</p>' +
+          '<div class="kpi-denom">' + k[3] + '</div></div>';
+      }).join('');
+      var uniqDomains = {};
+      c.qs.forEach(function (q) { q.sources.forEach(function (u) { uniqDomains[host(u)] = 1; }); });
+      var searched = c.qs.filter(function (q) { return q.searched; }).length;
+      $('secondaryStrip').innerHTML = [
+        [c.top, 'Top-3 recommendations'],
+        [Object.keys(uniqDomains).length, 'Unique cited domains'],
+        [c.qs.length - c.named.length, 'Answers naming no brands'],
+        [searched + '/' + c.qs.length, 'Searches recorded as performed']
+      ].map(function (s) { return '<div class="sec-stat"><div class="s-num">' + s[0] + '</div><div class="s-lbl">' + s[1] + '</div></div>'; }).join('');
+      $('filterStatus').textContent = c.qs.length + ' / ' + DATA.questions.length + ' questions shown';
+    }
+    function renderDonut(c) {
+      $('donutDenom').textContent = c.named.length + ' named answers';
+      var parts = [['Top 3', c.top, COLORS.Top3], ['Listed 4th or lower', c.hit.length - c.top, COLORS.Lower], ['Not mentioned', c.named.length - c.hit.length, COLORS.Absent]];
+      if (!c.named.length) { $('donutWrap').innerHTML = '<div class="empty-state">No answers named a brand for this filter.</div>'; $('donutFoot').textContent = ''; return; }
+      var off = 0;
+      var circles = parts.map(function (p) {
+        if (!p[1]) return '';
+        var len = 100 * p[1] / c.named.length, o = 25 - off; off += len;
+        return '<circle r="15.915" cx="21" cy="21" fill="none" stroke="' + p[2] + '" stroke-width="6" stroke-dasharray="' + Math.max(len - 0.6, 0.1) + ' ' + (100 - len + 0.6) + '" stroke-dashoffset="' + o + '"><title>' + esc(p[0]) + ': ' + p[1] + ' of ' + c.named.length + '</title></circle>';
+      }).join('');
+      $('donutWrap').innerHTML = '<svg class="donut-svg" viewBox="0 0 42 42" role="img" aria-label="Appearance distribution">' + circles +
+        '<text x="21" y="20" text-anchor="middle" font-size="6.4" font-weight="700" font-family="Plus Jakarta Sans, sans-serif" fill="#14171f">' + pct(c.hit.length, c.named.length) + '%</text>' +
+        '<text x="21" y="25" text-anchor="middle" font-size="2.6" font-family="JetBrains Mono, monospace" fill="#7a8191">' + c.hit.length + '/' + c.named.length + ' LISTED</text></svg>' +
+        '<div class="donut-legend">' + parts.map(function (p) {
+          return '<div class="donut-legend-item"><span class="dl-left"><span class="swatch" style="background:' + p[2] + '"></span>' + p[0] + '</span><span class="dl-val">' + p[1] + '<span>' + pct(p[1], c.named.length) + '%</span></span></div>';
+        }).join('') + '</div>';
+      var noBrands = c.qs.length - c.named.length;
+      $('donutFoot').innerHTML = '<strong>Denominator:</strong> ' + c.named.length + ' answers that named at least one brand' + (noBrands ? '; ' + noBrands + ' answers named no brands and are excluded from the appearance rate.' : '.');
+    }
+    function renderSOV(c) {
+      var list = Object.keys(c.brands).map(function (k) { return [k, c.brands[k]]; }).sort(function (a, b) { return b[1].c - a[1].c; });
+      var visible = showAllSov ? list : list.slice(0, 10);
+      var max = list.length ? list[0][1].c : 1;
+      $('sovBars').innerHTML = visible.map(function (row) {
+        var me = isMe(row[0]), comp = (DATA.competitors || []).indexOf(row[0]) !== -1;
+        var color = me ? '#d96b43' : comp ? '#8792a6' : '#d6d2c8';
+        return '<div class="bar-row' + (me ? ' is-me' : '') + '"><div class="bar-name" title="' + esc(row[0]) + '">' + esc(row[0]) + (me ? '<span class="you-tag">YOU</span>' : '') + '</div>' +
+          '<div class="bar-track"><span style="width:' + (100 * row[1].c / max) + '%;background:' + color + '"></span></div>' +
+          '<div class="bar-note">' + row[1].c + ' · ' + pct(row[1].c, c.named.length) + '%</div></div>';
+      }).join('') + (list.length > 10 ? '<button type="button" class="more-btn" id="toggleSov">' + (showAllSov ? 'Show top 10 only' : 'Show all ' + list.length + ' brands') + '</button>' : '');
+      var btn = $('toggleSov');
+      if (btn) btn.onclick = function () { showAllSov = !showAllSov; renderSOV(c); };
+    }
+    function renderIntent(c) {
+      $('intentBars').innerHTML = INT.map(function (i) {
+        var g = c.named.filter(function (q) { return q.intent === i; });
+        var h = g.filter(function (q) { return rankOf(q) !== null; }).length;
+        return '<div class="bar-row"><div class="bar-name" style="text-transform:capitalize">' + i + '</div>' +
+          '<div class="bar-track"><span style="width:' + pct(h, g.length) + '%;background:var(--teal)"></span></div>' +
+          '<div class="bar-note">' + h + ' of ' + g.length + '</div></div>';
+      }).join('');
+    }
+    function renderMix(c) {
+      var T = ['Brand', 'Earned', 'Social'], C = [COLORS.Brand, COLORS.Earned, COLORS.Social];
+      var rows = [['All stages', c.qs]].concat(INT.map(function (i) { return [i.charAt(0).toUpperCase() + i.slice(1), c.qs.filter(function (q) { return q.intent === i; })]; }));
+      $('mixBars').innerHTML = rows.map(function (row) {
+        var ds = row[1].flatMap(function (q) { return q.sources.map(function (u) { return sourceType(host(u)); }); });
+        var segs = T.map(function (t, i) { var v = pct(ds.filter(function (x) { return x === t; }).length, ds.length); return '<span style="width:' + v + '%;background:' + C[i] + '" title="' + t + ': ' + v + '%"></span>'; }).join('');
+        var notes = T.map(function (t) { return pct(ds.filter(function (x) { return x === t; }).length, ds.length) + '%'; }).join(' / ');
+        return '<div class="bar-row"><div class="bar-name">' + row[0] + '</div><div class="bar-track">' + segs + '</div><div class="bar-note">' + notes + '</div></div>';
+      }).join('') + '<div class="stacked-key">' + T.map(function (t, i) { return '<span><i class="swatch" style="background:' + C[i] + '"></i>' + t + '</span>'; }).join('') + '</div>';
+      $('mixFoot').innerHTML = '<strong>Values shown:</strong> Brand / Earned / Social. ' + esc(DATA.notes && DATA.notes.source_classification || '');
+    }
+    function renderLost(c) {
+      var order = { transactional: 0, consideration: 1, informational: 2 };
+      var lost = c.named.filter(function (q) { var r = rankOf(q); return r === null || r > 3; })
+        .sort(function (a, b) { return (!!(DATA.diagnoses && DATA.diagnoses[b.id]) - !!(DATA.diagnoses && DATA.diagnoses[a.id])) || (order[a.intent] - order[b.intent]); }).slice(0, 4);
+      if (!lost.length) { $('lostList').innerHTML = '<div class="card empty-state">No lost questions for this filter.</div>'; return; }
+      $('lostList').innerHTML = lost.map(function (q) {
+        var r = rankOf(q), d = DATA.diagnoses && DATA.diagnoses[q.id];
+        var alts = q.recommendations.filter(function (x) { return !isMe(x.brand); }).slice(0, 2);
+        var doms = Array.from(new Set(q.sources.map(host)));
+        return '<article class="lost-card">' +
+          '<div class="lost-tags"><span class="pill neutral">' + esc(q.intent) + '</span><span class="pill ' + (r ? 'ochre' : 'bad') + '">' + (r ? 'You are #' + r : 'Not mentioned') + '</span><span class="pill">' + esc(q.product) + '</span></div>' +
+          '<h3 class="lost-question">&ldquo;' + esc(q.text) + '&rdquo;</h3>' +
+          '<div class="lost-alts">' + alts.map(function (a, i) {
+            return '<div class="alt-row"><span class="alt-rank">' + (i + 1) + '</span><span><strong>' + esc(a.brand) + ' &middot; ' + esc(a.product) + '</strong> — ' + esc(a.reason) + '</span></div>';
+          }).join('') + '</div>' +
+          '<div class="lost-sources"><span class="mono" style="color:var(--ink-soft);">Cited domains:</span> ' + doms.map(function (d) { return esc(d); }).join(', ') + '</div>' +
+          (d ? '<div class="lost-diag"><p><strong>On the site:</strong> ' + esc(d.on_site) + '</p><p><strong>Suggested action:</strong> ' + esc(d.try) + '</p></div>' : '') +
+          '</article>';
+      }).join('');
+    }
+    function renderDomains(c) {
+      var dom = {};
+      c.qs.forEach(function (q) {
+        Array.from(new Set(q.sources.map(host))).forEach(function (d) {
+          var x = dom[d] || (dom[d] = { n: 0, y: 0 }); x.n++; if (rankOf(q) !== null) x.y++;
+        });
+      });
+      var list = Object.keys(dom).map(function (d) { return [d, dom[d]]; }).sort(function (a, b) { return b[1].n - a[1].n; });
+      var max = list.length ? list[0][1].n : 1;
+      $('domainCount').textContent = list.length + ' domains in view';
+      $('domainTable').innerHTML = '<table class="data"><thead><tr><th>Domain</th><th>Type</th><th>Answers citing it</th><th>Of those, ' + esc(ME.name) + ' appeared</th></tr></thead><tbody>' +
+        list.slice(0, 10).map(function (row) {
+          var t = sourceType(row[0]);
+          return '<tr><td class="strong">' + esc(row[0]) + '<div class="mini-bar"><span style="width:' + (100 * row[1].n / max) + '%"></span></div></td>' +
+            '<td><span class="type-tag ' + t.toLowerCase() + '">' + t + '</span></td>' +
+            '<td>' + row[1].n + '</td><td>' + row[1].y + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      $('domainFoot').innerHTML = 'Showing the top ' + Math.min(10, list.length) + ' of ' + list.length + ' cited domains in the current filter. Earned publishers dominate citations; ' + esc(ME.name) + ' appeared most often alongside ' + esc(list.filter(function (r) { return sourceType(r[0]) === 'Brand'; })[0] ? list.filter(function (r) { return sourceType(r[0]) === 'Brand'; })[0][0] : 'brand domains') + '.';
+    }
+    function renderTraces(c) {
+      if (!c.qs.length) { $('traceTable').innerHTML = '<div class="empty-state">No questions match the current filter.</div>'; return; }
+      $('traceTable').innerHTML = '<table class="traces"><thead><tr><th>Question</th><th>Stage</th><th>Product</th><th>Your position</th><th>First pick</th><th>Search</th></tr></thead><tbody>' +
+        c.qs.map(function (q) {
+          var r = rankOf(q);
+          var pos = r ? '<span class="pill terracotta">#' + r + '</span>' : q.recommendations.length ? '<span class="pill neutral">Absent</span>' : '<span class="pill neutral">No brands named</span>';
+          var detail = '<div class="trace-detail"><div><span class="detail-label mono">Ordered recommendations &amp; reasons</span><div class="rec-list">' +
+            (q.recommendations.length ? q.recommendations.map(function (x, i) {
+              var me = isMe(x.brand);
+              return '<div class="rec-item' + (me ? ' is-me' : '') + '"><span class="rec-pos">' + (i + 1) + '</span><span><strong>' + esc(x.brand) + '</strong> &middot; ' + esc(x.product) + '<br>' + esc(x.reason) + '</span></div>';
+            }).join('') : '<p style="font-size:13px;color:var(--ink-muted);">This answer named no brands.</p>') +
+            '</div></div><div><span class="detail-label mono">Consulted source URLs (' + q.sources.length + ')</span><div class="src-list">' +
+            (q.sources.length ? q.sources.map(function (u) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u) + '</a>'; }).join('') : '<span style="font-size:12.5px;color:var(--ink-muted);">No URLs recorded.</span>') +
+            '</div><div style="margin-top:16px;"><span class="pill ' + (q.searched ? 'teal' : 'neutral') + '">' + (q.searched ? 'Web search: yes' : 'Web search: no') + '</span></div></div></div>';
+          return '<tr class="q-row" tabindex="0" role="button" aria-expanded="false"><td class="q-text"><span class="q-chevron">&#9656;</span><span class="mono" style="color:var(--ink-soft);margin-right:8px;">' + esc(q.id) + '</span>' + esc(q.text) + '</td>' +
+            '<td style="text-transform:capitalize">' + esc(q.intent) + '</td><td>' + esc(q.product) + '</td><td>' + pos + '</td><td>' + esc(q.recommendations[0] ? q.recommendations[0].brand : '–') + '</td><td>' + (q.searched ? 'Yes' : 'No') + '</td></tr>' +
+            '<tr class="detail-row" hidden><td colspan="6">' + detail + '</td></tr>';
+        }).join('') + '</tbody></table>';
+      document.querySelectorAll('tr.q-row').forEach(function (row) {
+        var toggle = function () {
+          var d = row.nextElementSibling, open = d.hidden;
+          d.hidden = !open; row.classList.toggle('open', open);
+          row.setAttribute('aria-expanded', String(open));
+        };
+        row.onclick = toggle;
+        row.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } };
+      });
+    }
+    function renderFacts() {
+      var facts = DATA.facts || [];
+      var counts = { ok: 0, unclear: 0, wrong: 0 };
+      facts.forEach(function (f) { counts[f.verdict] = (counts[f.verdict] || 0) + 1; });
+      $('factCount').textContent = counts.ok + ' ok · ' + counts.unclear + ' unclear · ' + counts.wrong + ' wrong';
+      $('factList').innerHTML = facts.map(function (f) {
+        var pill = f.verdict === 'ok' ? '<span class="pill good">&#10003; OK</span>' : f.verdict === 'wrong' ? '<span class="pill bad">&#10007; Wrong</span>' : '<span class="pill ochre">? Unclear</span>';
+        return '<div class="fact-item"><div class="fact-top"><div class="fact-claim">' + esc(f.claim) + '</div>' + pill + '</div><p class="fact-evidence">' + esc(f.site) + '</p></div>';
+      }).join('');
+    }
+    function auditStatus(a) {
+      if (a.ok) return 'passed';
+      var note = String(a.note || '');
+      if (/not checked|not inspected|not verified|inaccessible|could not|not conclusively|unavailable/i.test(note)) return 'unchecked';
+      return 'failed';
+    }
+    function renderAudit() {
+      var items = DATA.audit || [];
+      var count = { passed: 0, failed: 0, unchecked: 0 };
+      items.forEach(function (a) { count[auditStatus(a)]++; });
+      $('auditSummary').innerHTML = '<span class="pill good">' + count.passed + ' Passed</span><span class="pill bad">' + count.failed + ' Needs work</span><span class="pill neutral">' + count.unchecked + ' Not checked</span>';
+      $('auditList').innerHTML = items.map(function (a) {
+        var s = auditStatus(a);
+        var pill = s === 'passed' ? '<span class="pill good">&#10003; Passed</span>' : s === 'failed' ? '<span class="pill bad">Needs work</span>' : '<span class="pill neutral">Not checked</span>';
+        return '<div class="audit-item"><div class="audit-top"><div class="audit-check">' + esc(a.check) + '</div>' + pill + '</div>' + (a.note ? '<p class="audit-note">' + esc(a.note) + '</p>' : '') + '</div>';
+      }).join('');
+    }
+    function renderMethodology() {
+      var ci = DATA.metrics && DATA.metrics.confidence_interval;
+      var cards = [
+        ['01', 'Brand-blind measurement', 'The 36 buying questions did not reveal ' + esc(ME.name) + ' to the assistant. Recommendations were captured in the exact order returned, and citations were kept separate from recommendations.'],
+        ['02', 'Defined metrics &amp; uncertainty', 'Appearance rate uses answers that named at least one brand as its denominator. The Wilson 95% interval (' + (ci ? ci[0] + '–' + ci[1] + '%' : 'n/a') + ') reflects sampling uncertainty only — not engine variability or self-reporting error.'],
+        ['03', 'Source classification', esc(DATA.notes && DATA.notes.source_classification || '') + ' Source types follow Chen et al., arXiv:2509.08919.'],
+        ['04', 'Self-reported evidence', 'Answers and URLs were submitted by the connected AI assistant, not independently re-fetched by the MCP server for this run. Unverified claims are marked unclear and unretrieved technical checks are marked not checked.'],
+        ['05', 'Dynamic data &amp; scope', 'One engine (' + esc(DATA.engine) + '), one run on ' + dateStr + '. Prices, offers, exchange eligibility and stock are time- and PIN-code-sensitive and must be rechecked live before publication.'],
+        ['06', 'Privacy', 'The Run Code is an operational credential and is never included in public reports or shareable links. This report URL is unguessable but public to anyone who has it.']
+      ];
+      $('methodGrid').innerHTML = cards.map(function (c) {
+        return '<div class="card method-card card-hover"><span class="method-num mono">' + c[0] + '</span><h3>' + c[1] + '</h3><p>' + c[2] + '</p></div>';
+      }).join('');
+    }
+    function render() {
+      var c = compute(filtered());
+      renderHeroTags(c); renderKPIs(c); renderDonut(c); renderSOV(c);
+      renderIntent(c); renderMix(c); renderLost(c); renderDomains(c); renderTraces(c);
+    }
+    $('filterIntent').onchange = render;
+    $('filterProduct').onchange = render;
+    $('filterSearch').oninput = function () { searchTerm = this.value.trim().toLowerCase(); render(); };
+    $('filterReset').onclick = function () { $('filterIntent').value = ''; $('filterProduct').value = ''; $('filterSearch').value = ''; searchTerm = ''; showAllSov = false; render(); };
+    $('expandAll').onclick = function () { document.querySelectorAll('tr.detail-row').forEach(function (d) { d.hidden = false; }); document.querySelectorAll('tr.q-row').forEach(function (r) { r.classList.add('open'); r.setAttribute('aria-expanded', 'true'); }); };
+    $('collapseAll').onclick = function () { document.querySelectorAll('tr.detail-row').forEach(function (d) { d.hidden = true; }); document.querySelectorAll('tr.q-row').forEach(function (r) { r.classList.remove('open'); r.setAttribute('aria-expanded', 'false'); }); };
+
+    renderFacts(); renderAudit(); renderMethodology(); render();
+
+    // Scroll reveal
+    var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = document.querySelectorAll('.reveal');
+    if (prefersReduced) { items.forEach(function (el) { el.classList.add('visible'); }); }
+    else {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      items.forEach(function (el) { observer.observe(el); });
+    }
+  })();
+  </script>
+</body>
+</html>

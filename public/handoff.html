@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEO Probe v2 — Project Handoff Report</title>
+  <meta name="description" content="GEO Probe is a free, remote MCP tool that measures how brands appear in AI-powered search and product discovery. Project handoff report, v2.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --bg-warm: #f3f1ec;
+      --surface: #ffffff;
+      --surface-alt: #fcfcfa;
+      --ink: #14171f;
+      --ink-muted: #5a6275;
+      --ink-soft: #7a8191;
+      --line: #e4e1d8;
+      --line-light: #eae8e1;
+      --terracotta: #d96b43;
+      --terracotta-soft: #f6ebe7;
+      --ochre: #e09f3e;
+      --ochre-soft: #fbf3e3;
+      --teal: #2a7b76;
+      --teal-soft: #e8f2f1;
+      --sky: #e8f4f8;
+      --daylight: #fdf6e9;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(20, 23, 31, 0.04);
+      --shadow-hover: 0 10px 32px rgba(20, 23, 31, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --max: 1280px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img, svg { display: block; }
+    a { color: var(--teal); text-decoration: none; text-underline-offset: 3px; }
+    a:hover { text-decoration: underline; }
+    p { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+
+    /* Utility */
+    .container {
+      width: min(100% - 48px, var(--max));
+      margin-inline: auto;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .section-index {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+    }
+    .section-index::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--terracotta);
+      flex-shrink: 0;
+    }
+    .section-label {
+      color: var(--terracotta);
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      margin: 0;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      font-weight: 700;
+    }
+    h2 {
+      font-size: clamp(30px, 4.2vw, 48px);
+      line-height: 1.12;
+      max-width: 820px;
+    }
+    h3 {
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      font-weight: 650;
+    }
+    .lead {
+      font-size: 18px;
+      line-height: 1.8;
+      color: var(--ink-muted);
+      max-width: 760px;
+    }
+    .section {
+      padding: 96px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-header {
+      margin-bottom: 48px;
+    }
+    .section-header p {
+      margin-top: 20px;
+    }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(250, 249, 246, 0.86);
+      backdrop-filter: saturate(120%) blur(14px);
+      -webkit-backdrop-filter: saturate(120%) blur(14px);
+      border-bottom: 1px solid rgba(228, 225, 216, 0.8);
+    }
+    .topbar-inner {
+      width: min(100% - 48px, var(--max));
+      margin-inline: auto;
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .brand-name span { color: var(--ink-muted); font-weight: 500; }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .topbar-meta {
+      color: var(--ink-muted);
+      display: none;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3a9d6a;
+      box-shadow: 0 0 0 4px rgba(58, 157, 106, 0.1);
+    }
+    @media (min-width: 860px) {
+      .topbar-meta { display: block; }
+    }
+
+    /* Hero */
+    .hero {
+      padding-top: 68px;
+      background:
+        radial-gradient(ellipse 900px 520px at 78% 28%, rgba(232, 244, 248, 0.95) 0%, rgba(232, 244, 248, 0.0) 70%),
+        radial-gradient(ellipse 700px 500px at 18% 72%, rgba(253, 246, 233, 0.95) 0%, rgba(253, 246, 233, 0.0) 72%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--line);
+      overflow: clip;
+    }
+    .hero-inner {
+      width: min(100% - 48px, var(--max));
+      margin-inline: auto;
+      padding: 72px 0 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 32px;
+      align-items: end;
+      min-height: calc(100vh - 68px);
+      max-height: 860px;
+    }
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+    .kicker-line {
+      width: 28px;
+      height: 1px;
+      background: var(--terracotta);
+    }
+    .hero h1 {
+      font-size: clamp(42px, 6.2vw, 82px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+      max-width: 760px;
+      margin-bottom: 28px;
+    }
+    .hero h1 .serif-accent {
+      color: #6a7080;
+      font-weight: 700;
+    }
+    .hero-lead {
+      font-size: 19px;
+      line-height: 1.85;
+      color: var(--ink-muted);
+      max-width: 640px;
+      margin-bottom: 36px;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 22px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 550;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover {
+      background: #2a2f3a;
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      border-color: #cfcac0;
+    }
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.7);
+      border-color: #a8a49a;
+      text-decoration: none;
+    }
+    .btn svg { width: 15px; height: 15px; }
+    .hero-meta {
+      display: flex;
+      gap: 28px 40px;
+      flex-wrap: wrap;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+    }
+    .meta-item .meta-label {
+      display: block;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+    }
+    .meta-item .meta-value {
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .meta-value a { color: var(--ink); text-decoration: underline; text-decoration-color: #c9c6be; }
+    .meta-value a:hover { text-decoration-color: var(--teal); color: var(--teal); }
+
+    /* Hero visual */
+    .hero-visual {
+      position: relative;
+      min-height: 480px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .hero-visual svg.geo-illustration {
+      width: 100%;
+      max-width: 620px;
+      height: auto;
+      filter: drop-shadow(0 20px 40px rgba(20,23,31,0.04));
+    }
+    .visual-tag {
+      position: absolute;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(228, 225, 216, 0.9);
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(20,23,31,0.05);
+    }
+    .visual-tag .tag-label {
+      display: block;
+      color: var(--ink-soft);
+      margin-bottom: 4px;
+    }
+    .visual-tag .tag-value {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .visual-tag.tag-1 { top: 8%; left: 2%; }
+    .visual-tag.tag-2 { top: 18%; right: 0; }
+    .visual-tag.tag-3 { bottom: 10%; left: 0; }
+    .tag-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+    }
+
+    @media (max-width: 1100px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        max-height: none;
+        min-height: auto;
+        padding: 56px 0 40px;
+        gap: 10px;
+      }
+      .hero-visual { min-height: 380px; max-width: 680px; justify-self: center; width: 100%; }
+    }
+    @media (max-width: 700px) {
+      .hero-visual { min-height: 280px; }
+      .visual-tag { padding: 10px 12px; }
+      .visual-tag .tag-value { font-size: 13px; }
+      .visual-tag.tag-2 { right: -5px; }
+      .hero-lead { font-size: 17px; }
+    }
+
+    /* Summary strip */
+    .summary-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 0;
+    }
+    .summary-grid {
+      width: min(100% - 48px, var(--max));
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .summary-item {
+      padding: 28px 28px 28px 0;
+      margin-right: 28px;
+      border-right: 1px solid var(--line);
+    }
+    .summary-item:last-child {
+      border-right: none;
+      margin-right: 0;
+      padding-right: 0;
+    }
+    .summary-item .s-label {
+      display: block;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+    .summary-item .s-value {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .summary-item .s-note {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    @media (max-width: 980px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .summary-item:nth-child(2) { border-right: none; }
+      .summary-item:nth-child(1), .summary-item:nth-child(2) { border-bottom: 1px solid var(--line); }
+    }
+    @media (max-width: 600px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .summary-item { border-right: none; margin-right: 0; padding-right: 0; border-bottom: 1px solid var(--line); }
+      .summary-item:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="GEO Probe home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="11" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="21" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="16" cy="21" r="7.5" stroke="#D96B43" stroke-width="1.2"/>
+          <circle cx="16" cy="15.5" r="1.8" fill="#14171f"/>
+        </svg>
+        <div class="brand-name">GEO Probe <span>/ v2</span></div>
+      </a>
+      <div class="topbar-right">
+        <span class="topbar-meta mono">Project Handoff &middot; 22 Dec 2026</span>
+        <span class="status-pill mono"><span class="status-dot"></span>Deployed</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-kicker mono">
+          <span class="kicker-line"></span>
+          <span>Generative Engine Optimization</span>
+          <span style="color:#c9c5bc;">/</span>
+          <span>Project Handoff</span>
+        </div>
+        <h1>Measure how AI <span class="serif-accent">recommends</span> your brand.</h1>
+        <p class="hero-lead">
+          GEO Probe is a free, remote MCP tool that tests whether AI assistants recommend, mention, and cite a brand when consumers ask real buying questions&mdash;then diagnoses what to improve, with evidence.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/">
+            Get free access
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">
+            View repository
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+          <a class="btn btn-secondary" href="https://geo-probe-mcp.hugo-fashion.workers.dev/r/afd5b8174bb538686ff4db832e3c27b04c51052a" target="_blank" rel="noopener noreferrer">
+            View sample report
+          </a>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <span class="meta-label mono">Repository</span>
+            <div class="meta-value"><a href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">github.com/ShreyasKulkarni26/geo-mcp</a></div>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label mono">Live MCP</span>
+            <div class="meta-value"><a href="https://geo-probe-mcp.hugo-fashion.workers.dev/" target="_blank" rel="noopener noreferrer">geo-probe-mcp.hugo-fashion.workers.dev</a></div>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label mono">Version</span>
+            <div class="meta-value">v2 &middot; 22 December 2026</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <!-- Architectural geometric composition -->
+        <svg class="geo-illustration" viewBox="0 0 620 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Abstract geometric illustration representing AI brand visibility">
+          <defs>
+            <linearGradient id="skyG" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#e8f4f8;stop-opacity:0.9" />
+              <stop offset="100%" style="stop-color:#fdf6e9;stop-opacity:0.9" />
+            </linearGradient>
+            <linearGradient id="warmG" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#f6ebe7;stop-opacity:0.8" />
+              <stop offset="100%" style="stop-color:#fbf3e3;stop-opacity:0.5" />
+            </linearGradient>
+            <pattern id="gridP" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#dcd9d0" stroke-width="0.6" opacity="0.55"/>
+            </pattern>
+          </defs>
+
+          <!-- Base plane -->
+          <rect x="70" y="80" width="480" height="360" rx="2" fill="url(#skyG)" />
+          <rect x="70" y="80" width="480" height="360" rx="2" fill="url(#gridP)" />
+          <rect x="70" y="80" width="480" height="360" rx="2" fill="none" stroke="#d9d6ce" stroke-width="1"/>
+
+          <!-- Horizon arc -->
+          <path d="M 70 340 C 180 340, 240 200, 370 200 C 450 200, 500 260, 550 260" fill="none" stroke="#cfcac0" stroke-width="1" stroke-dasharray="5 5"/>
+
+          <!-- Large overlapping circle (the "search field") -->
+          <circle cx="290" cy="250" r="130" fill="none" stroke="#14171f" stroke-width="1" opacity="0.75"/>
+          <circle cx="290" cy="250" r="130" fill="url(#warmG)" opacity="0.35"/>
+
+          <!-- Offset circle (brand presence) -->
+          <circle cx="370" cy="230" r="95" fill="none" stroke="#d96b43" stroke-width="1.2" opacity="0.85"/>
+          <circle cx="370" cy="230" r="95" fill="#d96b43" opacity="0.035"/>
+
+          <!-- Smaller circle (citation/source) -->
+          <circle cx="340" cy="300" r="58" fill="none" stroke="#2a7b76" stroke-width="1" opacity="0.8"/>
+          <circle cx="340" cy="300" r="58" fill="#2a7b76" opacity="0.04"/>
+
+          <!-- Intersection highlight -->
+          <circle cx="345" cy="255" r="5" fill="#d96b43"/>
+          <circle cx="345" cy="255" r="12" fill="none" stroke="#d96b43" stroke-width="0.8" opacity="0.5"/>
+
+          <!-- Architectural verticals -->
+          <line x1="170" y1="80" x2="170" y2="440" stroke="#d9d6ce" stroke-width="0.8"/>
+          <line x1="450" y1="80" x2="450" y2="440" stroke="#d9d6ce" stroke-width="0.8"/>
+          <line x1="70" y1="170" x2="550" y2="170" stroke="#d9d6ce" stroke-width="0.8"/>
+
+          <!-- Floating planes (isometric-ish blocks) -->
+          <g transform="translate(430, 340)">
+            <path d="M0 20 L50 0 L100 20 L50 40 Z" fill="#ffffff" stroke="#d9d6ce" stroke-width="0.8"/>
+            <path d="M0 20 L0 50 L50 70 L50 40 Z" fill="#f3f1ec" stroke="#d9d6ce" stroke-width="0.8"/>
+            <path d="M50 40 L50 70 L100 50 L100 20 Z" fill="#ebe8e1" stroke="#d9d6ce" stroke-width="0.8"/>
+          </g>
+          <g transform="translate(88, 340)">
+            <path d="M0 16 L36 2 L72 16 L36 30 Z" fill="#ffffff" stroke="#d9d6ce" stroke-width="0.8"/>
+            <path d="M0 16 L0 40 L36 54 L36 30 Z" fill="#f6ebe7" stroke="#d9d6ce" stroke-width="0.8"/>
+            <path d="M36 30 L36 54 L72 40 L72 16 Z" fill="#efe3de" stroke="#d9d6ce" stroke-width="0.8"/>
+          </g>
+
+          <!-- Data points / nodes -->
+          <g fill="#14171f">
+            <circle cx="210" cy="180" r="2.5"/>
+            <circle cx="250" cy="320" r="2.5"/>
+            <circle cx="430" cy="170" r="2.5"/>
+            <circle cx="470" cy="310" r="2.5"/>
+          </g>
+          <g stroke="#b8b4aa" stroke-width="0.7" fill="none">
+            <line x1="210" y1="180" x2="290" y2="250"/>
+            <line x1="250" y1="320" x2="290" y2="250"/>
+            <line x1="430" y1="170" x2="370" y2="230"/>
+            <line x1="470" y1="310" x2="370" y2="230"/>
+            <line x1="290" y1="250" x2="345" y2="255"/>
+            <line x1="370" y1="230" x2="345" y2="255"/>
+          </g>
+
+          <!-- Labels (monospace feel via small caps text) -->
+          <text x="182" y="148" font-family="'JetBrains Mono', monospace" font-size="9" fill="#7a8191" letter-spacing="1.5">AI SEARCH FIELD</text>
+          <text x="392" y="148" font-family="'JetBrains Mono', monospace" font-size="9" fill="#d96b43" letter-spacing="1.5">BRAND</text>
+          <text x="332" y="378" font-family="'JetBrains Mono', monospace" font-size="9" fill="#2a7b76" letter-spacing="1.5">CITED SOURCES</text>
+
+          <!-- Corner index marks -->
+          <path d="M70 95 L70 80 L85 80" fill="none" stroke="#14171f" stroke-width="1"/>
+          <path d="M535 80 L550 80 L550 95" fill="none" stroke="#14171f" stroke-width="1"/>
+          <path d="M70 425 L70 440 L85 440" fill="none" stroke="#14171f" stroke-width="1"/>
+          <path d="M535 440 L550 440 L550 425" fill="none" stroke="#14171f" stroke-width="1"/>
+
+          <!-- Small legend dots -->
+          <circle cx="92" y="106" r="3" fill="#d96b43"/>
+          <text x="102" y="109" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#7a8191" letter-spacing="1">MENTION</text>
+          <circle cx="164" y="106" r="3" fill="#2a7b76"/>
+          <text x="174" y="109" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#7a8191" letter-spacing="1">CITATION</text>
+          <circle cx="244" y="106" r="3" fill="#14171f"/>
+          <text x="254" y="109" font-family="'JetBrains Mono', monospace" font-size="8.5" fill="#7a8191" letter-spacing="1">QUERY</text>
+        </svg>
+
+        <!-- Floating annotation tags -->
+        <div class="visual-tag tag-1">
+          <span class="tag-label mono">Measurement</span>
+          <span class="tag-value"><span class="tag-dot" style="background:#d96b43;"></span>Brand-blind</span>
+        </div>
+        <div class="visual-tag tag-2">
+          <span class="tag-label mono">Output</span>
+          <span class="tag-value"><span class="tag-dot" style="background:#2a7b76;"></span>Evidence report</span>
+        </div>
+        <div class="visual-tag tag-3">
+          <span class="tag-label mono">Protocol</span>
+          <span class="tag-value"><span class="tag-dot" style="background:#e09f3e;"></span>MCP native</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary strip -->
+  <div class="summary-strip">
+    <div class="summary-grid">
+      <div class="summary-item reveal">
+        <span class="s-label mono">Status</span>
+        <div class="s-value">v2 deployed</div>
+        <div class="s-note">Live on Cloudflare Workers with end-to-end probe flow completed.</div>
+      </div>
+      <div class="summary-item reveal">
+        <span class="s-label mono">Core workflow</span>
+        <div class="s-value">4 phases</div>
+        <div class="s-note">Plan, brand-blind research, diagnosis, and hosted report generation.</div>
+      </div>
+      <div class="summary-item reveal">
+        <span class="s-label mono">Test run</span>
+        <div class="s-value">36 questions</div>
+        <div class="s-note">Full-scope Flipkart probe completed with a published report.</div>
+      </div>
+      <div class="summary-item reveal">
+        <span class="s-label mono">Next milestone</span>
+        <div class="s-value">Research integrity</div>
+        <div class="s-note">Strengthen validation, evidence tracing, and reproducibility first.</div>
+      </div>
+    </div>
+  </div>
+  <!-- 01 / Executive Summary -->
+  <section class="section" id="summary">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>01</span><span class="section-label">Executive summary</span></div>
+        <h2>A measurement layer for brand visibility in AI-mediated discovery.</h2>
+        <p class="lead">GEO Probe connects to an AI assistant, runs brand-blind buying-intent experiments, and produces an evidence-oriented report on how a brand is recommended, mentioned, and cited.</p>
+      </div>
+
+      <div class="exec-grid">
+        <div class="exec-main reveal">
+          <p class="exec-lead">Traditional SEO tracks rankings, impressions, and clicks. AI search changes the moment of discovery: a consumer asks an assistant for a recommendation, and the assistant answers with brands, alternatives, and sources&mdash;or omits a brand entirely.</p>
+          <p>GEO Probe measures that gap. It uses the user&rsquo;s own AI assistant and browsing capabilities for the research phase. The MCP server orchestrates the workflow, stores results, calculates metrics, and generates reports&mdash;without secretly making model calls or manufacturing visibility data.</p>
+          <div class="principle-quote">
+            <span class="pq-mark" aria-hidden="true"></span>
+            <p>Measure whether AI assistants recommend, mention, and cite a brand when consumers ask relevant buying questions. Then identify what the brand can improve.</p>
+          </div>
+        </div>
+        <div class="exec-aside reveal">
+          <div class="aside-card">
+            <div class="aside-card-label mono">Two core components</div>
+            <div class="aside-row">
+              <div class="aside-icon" style="background: var(--terracotta-soft); color: var(--terracotta);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              </div>
+              <div>
+                <h4>Measurement</h4>
+                <p>A structured experiment to understand how a brand performs in AI-generated recommendations.</p>
+              </div>
+            </div>
+            <div class="aside-row">
+              <div class="aside-icon" style="background: var(--teal-soft); color: var(--teal);">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="18" height="18" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/><path d="M9 14l2 2 4-5"/></svg>
+              </div>
+              <div>
+                <h4>Diagnosis</h4>
+                <p>A brand-aware investigation into why the brand may be absent, poorly ranked, or insufficiently represented.</p>
+              </div>
+            </div>
+          </div>
+          <div class="aside-card aside-card-muted">
+            <div class="aside-card-label mono">Current state</div>
+            <ul class="check-list">
+              <li><span class="check ok" aria-hidden="true"></span><span>v2 deployed on Cloudflare Workers</span></li>
+              <li><span class="check ok" aria-hidden="true"></span><span>MCP connection and tool discovery tested</span></li>
+              <li><span class="check ok" aria-hidden="true"></span><span>36-question Flipkart blind run completed</span></li>
+              <li><span class="check ok" aria-hidden="true"></span><span>Diagnosis submitted and report published</span></li>
+              <li><span class="check pending" aria-hidden="true"></span><span>Research validation and UX hardening next</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 / Principles -->
+  <section class="section section-alt" id="principles">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>02</span><span class="section-label">Product principles</span></div>
+        <h2>Built on evidence, not manufactured metrics.</h2>
+        <p class="lead">Seven non-negotiable principles guide how GEO Probe measures, diagnoses, and reports.</p>
+      </div>
+      <div class="principles-grid">
+        <div class="principle-card reveal">
+          <div class="principle-num mono">01</div>
+          <h3>Evidence over manufactured metrics</h3>
+          <p>Do not invent citations, rankings, brand appearances, visibility scores, or recommendations.</p>
+        </div>
+        <div class="principle-card reveal">
+          <div class="principle-num mono">02</div>
+          <h3>Brand-blind measurement</h3>
+          <p>The initial research must not be biased by revealing the target brand to the AI conducting the experiment.</p>
+        </div>
+        <div class="principle-card reveal">
+          <div class="principle-num mono">03</div>
+          <h3>Brand-aware diagnosis</h3>
+          <p>Once blind testing is complete, the diagnosis phase can inspect the target brand&rsquo;s website and identify possible explanations.</p>
+        </div>
+        <div class="principle-card reveal">
+          <div class="principle-num mono">04</div>
+          <h3>Transparent methodology</h3>
+          <p>A user should be able to see what was tested, what was returned, where the brand appeared, which sources were cited, and what remains uncertain.</p>
+        </div>
+        <div class="principle-card reveal">
+          <div class="principle-num mono">05</div>
+          <h3>No fabricated composite score</h3>
+          <p>Do not introduce an arbitrary 0&ndash;100 GEO score. Individual metrics retain their actual definitions and denominators.</p>
+        </div>
+        <div class="principle-card reveal">
+          <div class="principle-num mono">06</div>
+          <h3>Accessible UX</h3>
+          <p>The user should not need to understand MCP internals, invent prompts, or remember complicated sequences of tool calls.</p>
+        </div>
+        <div class="principle-card reveal principle-card-accent">
+          <div class="principle-num mono">07</div>
+          <h3>Free infrastructure</h3>
+          <p>The project is designed around free-tier infrastructure. No paid model APIs, paid databases, or paid hosting dependencies without explicit approval.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- 03 / Workflow -->
+  <section class="section" id="workflow">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>03</span><span class="section-label">Product workflow</span></div>
+        <h2>Four phases, from website to evidence report.</h2>
+        <p class="lead">The workflow separates neutral measurement from brand-aware diagnosis, so the experiment stays honest and the recommendations stay actionable.</p>
+      </div>
+
+      <div class="workflow-grid">
+        <article class="workflow-card reveal">
+          <div class="workflow-top">
+            <span class="workflow-num mono">Phase 01</span>
+            <span class="workflow-tag mono" style="color:#5a6275; background:#f3f1ec;">Planning</span>
+          </div>
+          <h3>Probe creation &amp; plan</h3>
+          <p>The user provides a website. The planning assistant reads the site, identifies the business, market, competitors, and buyer personas, then proposes neutral buying questions for approval.</p>
+          <div class="workflow-detail">
+            <div class="workflow-detail-label mono">Scope options</div>
+            <div class="scope-pills">
+              <div class="scope-pill"><span class="scope-name">Quick</span><span class="scope-count">12 questions</span></div>
+              <div class="scope-pill"><span class="scope-name">Full</span><span class="scope-count">36 questions</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="workflow-card reveal">
+          <div class="workflow-top">
+            <span class="workflow-num mono">Phase 02</span>
+            <span class="workflow-tag mono" style="color:var(--terracotta); background:var(--terracotta-soft);">Brand-blind</span>
+          </div>
+          <h3>Blind research run</h3>
+          <p>The assistant receives approved questions in batches of three and conducts independent searches. It records ordered recommendations, reasons, and the actual source URLs consulted.</p>
+          <div class="workflow-detail">
+            <div class="workflow-detail-label mono">Captured per question</div>
+            <ul class="mini-list">
+              <li>Search performed (true / false)</li>
+              <li>Ordered brand recommendations</li>
+              <li>Product, reason, and consulted URLs</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="workflow-card reveal">
+          <div class="workflow-top">
+            <span class="workflow-num mono">Phase 03</span>
+            <span class="workflow-tag mono" style="color:var(--teal); background:var(--teal-soft);">Brand-aware</span>
+          </div>
+          <h3>Diagnosis &amp; fact checks</h3>
+          <p>After the blind run, the target brand is revealed. The assistant investigates lost questions, checks AI claims against website evidence, and audits technical and content signals.</p>
+          <div class="workflow-detail">
+            <div class="workflow-detail-label mono">Outputs</div>
+            <ul class="mini-list">
+              <li>Lost-question analysis</li>
+              <li>Brand fact checks (ok / wrong / unclear)</li>
+              <li>Site audit (passed / failed / not checked)</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="workflow-card reveal">
+          <div class="workflow-top">
+            <span class="workflow-num mono">Phase 04</span>
+            <span class="workflow-tag mono" style="color:#8a6a1f; background:var(--ochre-soft);">Deliverable</span>
+          </div>
+          <h3>Report generation</h3>
+          <p>The MCP server generates a hosted HTML report that preserves the collected evidence. Metrics, charts, question traces, and diagnosis are presented without silently altering results.</p>
+          <div class="workflow-detail">
+            <div class="workflow-detail-label mono">Deliverable</div>
+            <ul class="mini-list">
+              <li>Hosted, shareable HTML report</li>
+              <li>Interactive charts and traces</li>
+              <li>Actionable diagnosis and next steps</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="workflow-note reveal">
+        <div class="note-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="20" height="20"><path d="M12 9v4m0 4h.01"/><path d="M10.3 4.5l-7.4 12.8A2 2 0 004.6 20h14.8a2 2 0 001.7-2.7l-7.4-12.8a2 2 0 00-3.4 0z"/></svg>
+        </div>
+        <div>
+          <p class="note-title">Why brand blindness matters</p>
+          <p class="note-body">A probe should not ask &ldquo;Why should consumers buy from Flipkart?&rdquo; It should ask &ldquo;Where can I buy the latest iPhone in India with bank offers and exchange discounts?&rdquo; This tests spontaneous brand discovery, not prompted preference.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 / Report anatomy & metrics -->
+  <section class="section section-alt" id="report">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>04</span><span class="section-label">Report anatomy</span></div>
+        <h2>Clear metrics. Inspectable evidence.</h2>
+        <p class="lead">The report is designed as a premium research dashboard: a reader should understand the main findings in under a minute, then trace every claim to the underlying question-level evidence.</p>
+      </div>
+
+      <div class="report-layout">
+        <div class="kpi-panel reveal">
+          <div class="panel-head">
+            <div>
+              <div class="panel-label mono">Core metrics</div>
+              <h3>No fabricated composite score</h3>
+            </div>
+            <span class="panel-badge mono">Defined denominators</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label mono">Appearance rate</div>
+              <div class="kpi-value">24<span class="kpi-unit">%</span></div>
+              <p class="kpi-def">Share of tested questions where the brand appeared in recommendations.</p>
+              <div class="kpi-bar"><span style="width:24%; background: var(--terracotta);"></span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label mono">Avg. position</div>
+              <div class="kpi-value">4.3</div>
+              <p class="kpi-def">Mean rank when the brand appears. Lower is better; denominator disclosed.</p>
+              <div class="kpi-bar"><span style="width:43%; background: var(--ochre);"></span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label mono">Share of voice</div>
+              <div class="kpi-value">4<span class="kpi-unit">%</span></div>
+              <p class="kpi-def">Brand recommendation share versus competitors across the tested set.</p>
+              <div class="kpi-bar"><span style="width:12%; background: #6a7a8f;"></span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label mono">Citation rate</div>
+              <div class="kpi-value">6<span class="kpi-unit">%</span></div>
+              <p class="kpi-def">Share of questions where the brand&rsquo;s domain was cited as a source.</p>
+              <div class="kpi-bar"><span style="width:10%; background: var(--teal);"></span></div>
+            </div>
+          </div>
+          <p class="kpi-footnote">Values shown are from the Flipkart full-scope test run (36 questions). Every metric must be reported with its definition and denominator.</p>
+        </div>
+
+        <div class="anatomy-panel reveal">
+          <div class="panel-head">
+            <div>
+              <div class="panel-label mono">What the report includes</div>
+              <h3>Built for transparency</h3>
+            </div>
+          </div>
+          <ul class="anatomy-list">
+            <li class="anatomy-item">
+              <span class="anatomy-marker" style="background:var(--terracotta-soft); color:var(--terracotta);">A</span>
+              <div><span class="anatomy-name">Overview &amp; KPI cards</span><span class="anatomy-desc">Appearance, position, share of voice, citation rate.</span></div>
+            </li>
+            <li class="anatomy-item">
+              <span class="anatomy-marker" style="background:var(--ochre-soft); color:#a0681a;">B</span>
+              <div><span class="anatomy-name">Appearance distribution</span><span class="anatomy-desc">Donut chart of presence vs. absence across questions.</span></div>
+            </li>
+            <li class="anatomy-item">
+              <span class="anatomy-marker" style="background:#eef0f4; color:#5a6275;">C</span>
+              <div><span class="anatomy-name">Share of voice</span><span class="anatomy-desc">Competitor comparison with explicit definition.</span></div>
+            </li>
+            <li class="anatomy-item">
+              <span class="anatomy-marker" style="background:var(--teal-soft); color:var(--teal);">D</span>
+              <div><span class="anatomy-name">Intent breakdown &amp; source mix</span><span class="anatomy-desc">Performance and cited-source types by buying intent.</span></div>
+            </li>
+            <li class="anatomy-item">
+              <span class="anatomy-marker" style="background:#f3f1ec; color:var(--ink);">E</span>
+              <div><span class="anatomy-name">Lost questions &amp; cited domains</span><span class="anatomy-desc">Actionable gaps with alternatives and domain evidence.</span></div>
+            </li>
+            <li class="anatomy-item">
+              <span class="anatomy-marker" style="background:#f6ebe7; color:var(--terracotta);">F</span>
+              <div><span class="anatomy-name">Question traces &amp; fact checks</span><span class="anatomy-desc">Expandable per-question evidence, verdicts, and site checklist.</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- 05 / Flipkart test case -->
+  <section class="section" id="test-case">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>05</span><span class="section-label">End-to-end test case</span></div>
+        <h2>The Flipkart full-scope run.</h2>
+        <p class="lead">A 36-question blind probe across mobile phones and electronics in India, completed end-to-end with diagnosis and a published hosted report.</p>
+      </div>
+
+      <div class="case-grid">
+        <div class="case-card reveal">
+          <div class="case-card-head">
+            <div>
+              <div class="panel-label mono">Probe configuration</div>
+              <h3>flipkart.com</h3>
+            </div>
+            <a class="inline-link mono" href="https://geo-probe-mcp.hugo-fashion.workers.dev/r/afd5b8174bb538686ff4db832e3c27b04c51052a" target="_blank" rel="noopener noreferrer">Open report <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="12" height="12" aria-hidden="true" style="vertical-align:-1px"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+          </div>
+          <table class="data-table">
+            <tbody>
+              <tr><td class="dt-label">Brand</td><td class="dt-value">Flipkart <span class="muted">(flipkart.com)</span></td></tr>
+              <tr><td class="dt-label">Market</td><td class="dt-value">India</td></tr>
+              <tr><td class="dt-label">Category</td><td class="dt-value">Mobile phones and electronics</td></tr>
+              <tr><td class="dt-label">Scope</td><td class="dt-value">Full &mdash; 36 questions</td></tr>
+              <tr><td class="dt-label">Competitors</td><td class="dt-value">Amazon India, Croma, Reliance Digital, Vijay Sales, Tata CLiQ</td></tr>
+              <tr><td class="dt-label">Workflow</td><td class="dt-value"><span class="status-inline"><span class="status-dot"></span>Complete &mdash; report published</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="case-card reveal">
+          <div class="case-card-head">
+            <div>
+              <div class="panel-label mono">Diagnosis themes</div>
+              <h3>Opportunity areas identified</h3>
+            </div>
+          </div>
+          <ul class="theme-list">
+            <li class="theme-item">
+              <span class="theme-num mono">01</span>
+              <div>
+                <p class="theme-title">iPhone deals, bank offers &amp; exchange discounts</p>
+                <p class="theme-desc">High-intent buying queries where offer clarity and exchange eligibility matter.</p>
+              </div>
+            </li>
+            <li class="theme-item">
+              <span class="theme-num mono">02</span>
+              <div>
+                <p class="theme-title">Samsung smartphones under &#8377;40,000</p>
+                <p class="theme-desc">Category-specific comparisons where competitors captured recommendations.</p>
+              </div>
+            </li>
+            <li class="theme-item">
+              <span class="theme-num mono">03</span>
+              <div>
+                <p class="theme-title">Gaming smartphones under &#8377;25,000</p>
+                <p class="theme-desc">Use-case intent with room for clearer product-fit content.</p>
+              </div>
+            </li>
+            <li class="theme-item">
+              <span class="theme-num mono">04</span>
+              <div>
+                <p class="theme-title">Laptops under &#8377;60,000</p>
+                <p class="theme-desc">Dated examples in some category guidance; comparison accessibility can improve.</p>
+              </div>
+            </li>
+          </ul>
+          <div class="case-note">
+            <p><strong>Website observations:</strong> useful product-level pricing and offer information; exchange eligibility depends on PIN code; several technical audit items could not be conclusively verified and were marked accordingly.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="caveat-banner reveal">
+        <div class="caveat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="22" height="22"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <div class="caveat-body">
+          <p class="caveat-title">Research-integrity caveat</p>
+          <p>The workflow completion is genuine and the server-generated report is genuine. However, this isolated run was not backed by independent, individual web searches for every question in the testing chat. The reported metrics reflect the submitted answer dataset and should <strong>not</strong> be represented as a fully independently verified benchmark. Strengthening research validation is the top priority for the next iteration.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 / Architecture -->
+  <section class="section section-alt" id="architecture">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>06</span><span class="section-label">Architecture &amp; infrastructure</span></div>
+        <h2>Lean, free-tier, and deployable.</h2>
+        <p class="lead">The system is designed to operate within free-tier infrastructure while keeping the workflow auditable and the report output portable.</p>
+      </div>
+
+      <div class="arch-grid">
+        <div class="arch-stack reveal">
+          <div class="arch-row">
+            <div class="arch-label mono">Runtime</div>
+            <div class="arch-value">Cloudflare Workers</div>
+            <div class="arch-note">Edge-deployed MCP server</div>
+          </div>
+          <div class="arch-row">
+            <div class="arch-label mono">Protocol</div>
+            <div class="arch-value">Model Context Protocol (MCP)</div>
+            <div class="arch-note">OAuth-supported remote tool server</div>
+          </div>
+          <div class="arch-row">
+            <div class="arch-label mono">Database</div>
+            <div class="arch-value">Cloudflare D1 <span class="muted">(geo_probe)</span></div>
+            <div class="arch-note">Structured probe, answer, and report data</div>
+          </div>
+          <div class="arch-row">
+            <div class="arch-label mono">Key-value</div>
+            <div class="arch-value">Cloudflare KV <span class="muted">(OAUTH_KV)</span></div>
+            <div class="arch-note">OAuth-related storage</div>
+          </div>
+          <div class="arch-row">
+            <div class="arch-label mono">Language</div>
+            <div class="arch-value">TypeScript</div>
+            <div class="arch-note">Deployed via Wrangler</div>
+          </div>
+          <div class="arch-row">
+            <div class="arch-label mono">Repository</div>
+            <div class="arch-value"><a href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">github.com/ShreyasKulkarni26/geo-mcp</a></div>
+            <div class="arch-note">Source of truth for code and issues</div>
+          </div>
+        </div>
+
+        <div class="tools-panel reveal">
+          <div class="panel-head compact">
+            <div>
+              <div class="panel-label mono">MCP tool surface</div>
+              <h3>Six tools, one clear sequence</h3>
+            </div>
+          </div>
+          <ul class="tool-list">
+            <li class="tool-item">
+              <span class="tool-name">create_probe</span>
+              <span class="tool-desc">Analyse a website and create the proposed research plan.</span>
+            </li>
+            <li class="tool-item">
+              <span class="tool-name">save_plan</span>
+              <span class="tool-desc">Save the approved plan and lock the question set.</span>
+            </li>
+            <li class="tool-item">
+              <span class="tool-name">next_questions</span>
+              <span class="tool-desc">Retrieve the next batch of blind questions (3 at a time).</span>
+            </li>
+            <li class="tool-item">
+              <span class="tool-name">submit_answers</span>
+              <span class="tool-desc">Submit blind research results with sources and ordering.</span>
+            </li>
+            <li class="tool-item">
+              <span class="tool-name">get_diagnosis_tasks</span>
+              <span class="tool-desc">Retrieve lost-question, fact-check, and site-audit tasks.</span>
+            </li>
+            <li class="tool-item">
+              <span class="tool-name">submit_diagnosis</span>
+              <span class="tool-desc">Submit diagnosis and publish the hosted report.</span>
+            </li>
+          </ul>
+          <p class="tools-footnote">Every tool response should clearly state the next action, the required identifier (Probe ID / Run Code), and recovery steps if a code has expired. Run Codes are operational credentials and must never appear in public reports.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- 07 / Roadmap -->
+  <section class="section" id="roadmap">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>07</span><span class="section-label">Roadmap</span></div>
+        <h2>Integrity first. Then experience. Then scale.</h2>
+        <p class="lead">The next milestone is research integrity and reproducibility, followed by report UX and guided workflow improvements. New capabilities come after the core methodology is reliable.</p>
+      </div>
+
+      <div class="roadmap-grid">
+        <article class="roadmap-card reveal">
+          <div class="roadmap-top">
+            <span class="roadmap-badge mono" style="background:var(--terracotta-soft); color:var(--terracotta);">V2.1 &middot; Critical</span>
+            <span class="roadmap-horizon mono">Next</span>
+          </div>
+          <h3>Research integrity &amp; data quality</h3>
+          <p class="roadmap-goal">Make the experiment defensible.</p>
+          <ul class="roadmap-list">
+            <li>Stronger answer validation and URL reachability checks</li>
+            <li>Preserve source-level evidence per recommendation</li>
+            <li>Timestamps, duplicate-source handling, missing-data states</li>
+            <li>Methodology and limitations section in every report</li>
+          </ul>
+          <div class="roadmap-accept"><span class="accept-label mono">Acceptance</span><p>A reader can trace each material metric to the underlying answers and sources.</p></div>
+        </article>
+
+        <article class="roadmap-card reveal">
+          <div class="roadmap-top">
+            <span class="roadmap-badge mono" style="background:var(--ochre-soft); color:#a0681a;">V2.2 &middot; High</span>
+            <span class="roadmap-horizon mono">Then</span>
+          </div>
+          <h3>Report experience</h3>
+          <p class="roadmap-goal">Make the report feel like a polished product.</p>
+          <ul class="roadmap-list">
+            <li>Redesigned overview, charts, and competitor comparisons</li>
+            <li>Improved lost-question cards and source drilldowns</li>
+            <li>Better question traces and print-friendly layout</li>
+            <li>Mobile responsiveness and plain-language explanations</li>
+          </ul>
+          <div class="roadmap-accept"><span class="accept-label mono">Acceptance</span><p>A non-technical marketing or business user can understand the report without MCP knowledge.</p></div>
+        </article>
+
+        <article class="roadmap-card reveal">
+          <div class="roadmap-top">
+            <span class="roadmap-badge mono" style="background:var(--teal-soft); color:var(--teal);">V2.3 &middot; High</span>
+            <span class="roadmap-horizon mono">Then</span>
+          </div>
+          <h3>Guided workflow</h3>
+          <p class="roadmap-goal">Reduce user effort to near-zero.</p>
+          <ul class="roadmap-list">
+            <li>Explicit next-step instructions after every tool call</li>
+            <li>Robust cross-chat handoff and run recovery</li>
+            <li>Clear progress, batch counts, and expiry messages</li>
+            <li>Guided research prompts with no invented sequencing</li>
+          </ul>
+          <div class="roadmap-accept"><span class="accept-label mono">Acceptance</span><p>A new user can complete a probe without understanding internal tool sequencing.</p></div>
+        </article>
+
+        <article class="roadmap-card reveal">
+          <div class="roadmap-top">
+            <span class="roadmap-badge mono" style="background:#eef0f4; color:#5a6275;">V3 &middot; Later</span>
+            <span class="roadmap-horizon mono">Future</span>
+          </div>
+          <h3>Broader measurement capabilities</h3>
+          <p class="roadmap-goal">Expand only after the core is reliable.</p>
+          <ul class="roadmap-list">
+            <li>Compare multiple AI engines, markets, and languages</li>
+            <li>Track repeated probes and changes over time</li>
+            <li>Domain-level citation overlap and trend reporting</li>
+            <li>Support products as well as websites</li>
+          </ul>
+          <div class="roadmap-accept"><span class="accept-label mono">Guardrail</span><p>Introduce only when methodology is reliable and free-tier constraints still hold.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 / Success criteria -->
+  <section class="section section-alt" id="success">
+    <div class="container">
+      <div class="success-layout">
+        <div class="success-left reveal">
+          <div class="section-index mono"><span>08</span><span class="section-label">Definition of success</span></div>
+          <h2>A lightweight measurement layer for AI-mediated discovery.</h2>
+          <p class="lead">GEO Probe is not another SEO score generator. Its differentiation comes from the quality of its experiments, the transparency of its evidence, and the usefulness of its reports.</p>
+          <div class="success-quote">
+            <p>&ldquo;Does an AI assistant recommend this brand? Which competitors are recommended instead? In which buying contexts does the brand appear? Which sources influence the recommendations?&rdquo;</p>
+          </div>
+        </div>
+        <div class="success-right reveal">
+          <ul class="success-list">
+            <li class="success-item">
+              <span class="success-num mono">01</span>
+              <p>A brand can complete a probe without technical assistance.</p>
+            </li>
+            <li class="success-item">
+              <span class="success-num mono">02</span>
+              <p>Research is genuinely brand-blind.</p>
+            </li>
+            <li class="success-item">
+              <span class="success-num mono">03</span>
+              <p>Every recommendation can be traced to submitted evidence.</p>
+            </li>
+            <li class="success-item">
+              <span class="success-num mono">04</span>
+              <p>Metrics are mathematically clear and reproducible.</p>
+            </li>
+            <li class="success-item">
+              <span class="success-num mono">05</span>
+              <p>Diagnosis distinguishes observations from hypotheses.</p>
+            </li>
+            <li class="success-item">
+              <span class="success-num mono">06</span>
+              <p>Reports are polished enough to share with leadership or clients.</p>
+            </li>
+            <li class="success-item">
+              <span class="success-num mono">07</span>
+              <p>The workflow is reliable across supported AI assistants.</p>
+            </li>
+            <li class="success-item">
+              <span class="success-num mono">08</span>
+              <p>The core service operates within free-tier infrastructure constraints.</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-mark-row">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="11" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+            <circle cx="21" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+            <circle cx="16" cy="21" r="7.5" stroke="#D96B43" stroke-width="1.2"/>
+            <circle cx="16" cy="15.5" r="1.8" fill="#14171f"/>
+          </svg>
+          <span class="footer-name">GEO Probe</span>
+        </div>
+        <p class="footer-tagline">A structured research and diagnosis product for brand visibility in AI-generated recommendations.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <span class="footer-label mono">Project</span>
+          <a href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+          <a href="https://geo-probe-mcp.hugo-fashion.workers.dev/" target="_blank" rel="noopener noreferrer">Live MCP endpoint</a>
+          <a href="https://geo-probe-mcp.hugo-fashion.workers.dev/r/afd5b8174bb538686ff4db832e3c27b04c51052a" target="_blank" rel="noopener noreferrer">Sample report</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label mono">Document</span>
+          <a href="/">Product landing page</a>
+          <span class="footer-text">Version v2</span>
+          <span class="footer-text">Handoff date: 22 December 2026</span>
+          <span class="footer-text">Status: Deployed</span>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="mono">GEO Probe / Visibility Probe MCP &middot; Built on Cloudflare Workers</p>
+      <p class="mono">Evidence over manufactured metrics</p>
+    </div>
+  </footer>
+  <style>
+    /* Executive summary */
+    .exec-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 40px;
+      align-items: start;
+    }
+    .exec-lead {
+      font-size: 20px;
+      line-height: 1.85;
+      color: var(--ink);
+      margin-bottom: 20px;
+      max-width: 760px;
+    }
+    .exec-main p { color: var(--ink-muted); margin-bottom: 20px; max-width: 760px; }
+    .exec-main p:last-child { margin-bottom: 0; }
+    .principle-quote {
+      margin-top: 32px;
+      padding: 28px 0 0 28px;
+      border-top: 1px solid var(--line);
+      position: relative;
+    }
+    .pq-mark {
+      position: absolute;
+      left: 0;
+      top: 28px;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--terracotta), var(--ochre));
+      border-radius: 2px;
+    }
+    .principle-quote p {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      line-height: 1.7;
+      color: var(--ink);
+      font-weight: 550;
+      letter-spacing: -0.01em;
+      max-width: 700px;
+      margin: 0;
+    }
+    .exec-aside { display: flex; flex-direction: column; gap: 20px; }
+    .aside-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+    .aside-card-muted { background: var(--surface-alt); box-shadow: none; }
+    .aside-card-label {
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+      display: block;
+    }
+    .aside-row {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line-light);
+    }
+    .aside-row:first-of-type { padding-top: 0; border-top: none; }
+    .aside-row:last-child { padding-bottom: 0; }
+    .aside-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .aside-row h4 {
+      font-size: 15px;
+      font-weight: 650;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+    .aside-row p { font-size: 14px; color: var(--ink-muted); line-height: 1.7; }
+    .check-list { display: flex; flex-direction: column; gap: 12px; }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .check {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid #cfcac0;
+      background: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+      position: relative;
+    }
+    .check.ok { background: var(--teal-soft); border-color: #9fc9c6; }
+    .check.ok::after {
+      content: '';
+      position: absolute;
+      left: 4px; top: 3px;
+      width: 6px; height: 4px;
+      border-left: 1.5px solid var(--teal);
+      border-bottom: 1.5px solid var(--teal);
+      transform: rotate(-45deg);
+    }
+    .check.pending { background: var(--ochre-soft); border-color: #ecd8a8; }
+    .check.pending::after {
+      content: '';
+      position: absolute;
+      left: 4px; top: 6px;
+      width: 6px; height: 1.5px;
+      background: #c48a2a;
+      border-radius: 2px;
+    }
+    @media (max-width: 1020px) {
+      .exec-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Principles */
+    .section-alt { background: #f6f5f1; }
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .principle-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
+      min-height: 190px;
+    }
+    .principle-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: #d2cec4;
+    }
+    .principle-num {
+      color: var(--terracotta);
+      display: block;
+      margin-bottom: 22px;
+    }
+    .principle-card h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+    .principle-card p {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--ink-muted);
+    }
+    .principle-card-accent {
+      background: linear-gradient(180deg, #fffaf7 0%, #ffffff 100%);
+      border-color: #eadcd5;
+    }
+    @media (max-width: 1100px) { .principles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .principles-grid { grid-template-columns: 1fr; } .principle-card { min-height: auto; } }
+
+    /* Workflow */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .workflow-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+    .workflow-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: #d2cec4;
+    }
+    .workflow-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .workflow-num { color: var(--ink-soft); }
+    .workflow-tag {
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .workflow-card h3 { margin-bottom: 12px; font-size: 20px; }
+    .workflow-card > p {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--ink-muted);
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+    .workflow-detail {
+      padding-top: 18px;
+      border-top: 1px solid var(--line-light);
+    }
+    .workflow-detail-label { color: var(--ink-soft); display: block; margin-bottom: 12px; }
+    .scope-pills { display: flex; flex-direction: column; gap: 8px; }
+    .scope-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #f8f7f4;
+      border-radius: 6px;
+      border: 1px solid #efede8;
+    }
+    .scope-name { font-size: 14px; font-weight: 550; color: var(--ink); }
+    .scope-count { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-muted); }
+    .mini-list { display: flex; flex-direction: column; gap: 8px; }
+    .mini-list li {
+      font-size: 13px;
+      color: var(--ink-muted);
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.65;
+    }
+    .mini-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.7em;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #b9b5ab;
+    }
+    .workflow-note {
+      margin-top: 28px;
+      padding: 24px 28px;
+      background: #fbfaf7;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--ochre);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .note-icon {
+      color: #b07a1e;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .note-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--ink);
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+    .note-body { font-size: 14px; color: var(--ink-muted); line-height: 1.8; max-width: 980px; }
+    @media (max-width: 1200px) { .workflow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .workflow-grid { grid-template-columns: 1fr; } .workflow-note { flex-direction: column; gap: 10px; } }
+
+    /* Report anatomy */
+    .report-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .kpi-panel, .anatomy-panel, .case-card, .tools-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      padding: 28px 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .panel-head.compact { margin-bottom: 8px; }
+    .panel-label { color: var(--ink-soft); margin-bottom: 8px; display: block; }
+    .panel-head h3 { font-size: 22px; }
+    .panel-badge {
+      padding: 8px 12px;
+      background: #f8f7f4;
+      border: 1px solid var(--line-light);
+      border-radius: 6px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .kpi-card {
+      padding: 24px 28px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .kpi-card:nth-child(2n) { border-right: none; }
+    .kpi-card:nth-child(3), .kpi-card:nth-child(4) { border-bottom: none; }
+    .kpi-label { color: var(--ink-soft); display: block; margin-bottom: 14px; }
+    .kpi-value {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 42px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .kpi-unit { font-size: 24px; color: var(--ink-muted); margin-left: 2px; }
+    .kpi-def { font-size: 13px; line-height: 1.7; color: var(--ink-muted); min-height: 44px; }
+    .kpi-bar {
+      margin-top: 16px;
+      height: 3px;
+      background: #eeece7;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .kpi-bar span { display: block; height: 100%; border-radius: 2px; }
+    .kpi-footnote {
+      padding: 20px 28px 24px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--ink-soft);
+    }
+    .anatomy-list { padding: 0 28px 20px; }
+    .anatomy-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line-light);
+      align-items: flex-start;
+    }
+    .anatomy-item:last-child { border-bottom: none; }
+    .anatomy-marker {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .anatomy-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .anatomy-desc { font-size: 13px; color: var(--ink-muted); line-height: 1.7; }
+    @media (max-width: 1120px) { .report-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .kpi-card { border-right: none; }
+      .kpi-card:nth-child(3) { border-bottom: 1px solid var(--line); }
+      .kpi-value { font-size: 38px; }
+    }
+  </style>
+  <style>
+    /* Case study */
+    .case-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+    }
+    .case-card-head {
+      padding: 28px 28px 0;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .case-card-head h3 { font-size: 24px; }
+    .inline-link {
+      color: var(--teal);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid transparent;
+    }
+    .inline-link:hover { text-decoration: none; border-bottom-color: rgba(42,123,118,0.35); }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table tr { border-top: 1px solid var(--line-light); }
+    .data-table td { padding: 16px 28px; font-size: 14px; vertical-align: top; line-height: 1.7; }
+    .dt-label {
+      width: 160px;
+      color: var(--ink-soft);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding-top: 19px;
+    }
+    .dt-value { color: var(--ink); font-weight: 450; }
+    .muted { color: var(--ink-muted); font-weight: 400; }
+    .status-inline { display: inline-flex; align-items: center; gap: 10px; }
+
+    .theme-list { padding: 0 28px; }
+    .theme-item {
+      display: flex;
+      gap: 18px;
+      padding: 18px 0;
+      border-top: 1px solid var(--line-light);
+      align-items: flex-start;
+    }
+    .theme-num { color: var(--terracotta); padding-top: 3px; min-width: 24px; }
+    .theme-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+      line-height: 1.45;
+    }
+    .theme-desc { font-size: 13px; color: var(--ink-muted); line-height: 1.75; }
+    .case-note {
+      margin: 8px 28px 28px;
+      padding: 18px 20px;
+      background: #f8f7f4;
+      border-radius: 8px;
+      border: 1px solid var(--line-light);
+    }
+    .case-note p { font-size: 13px; line-height: 1.75; color: var(--ink-muted); }
+    .case-note strong { color: var(--ink); font-weight: 600; }
+
+    .caveat-banner {
+      margin-top: 24px;
+      padding: 24px 28px;
+      background: #fbf7f2;
+      border: 1px solid #ecdcc9;
+      border-radius: var(--radius);
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .caveat-icon { color: #b8792e; flex-shrink: 0; margin-top: 2px; }
+    .caveat-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--ink);
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+    .caveat-body p { font-size: 14px; line-height: 1.8; color: #6a5f52; max-width: 1040px; }
+    .caveat-body strong { color: var(--ink); }
+    @media (max-width: 1020px) { .case-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .data-table td { padding: 14px 20px; display: block; width: auto; }
+      .dt-label { padding-bottom: 2px; border-top: none; }
+      .data-table tr { display: block; padding: 4px 0; }
+      .caveat-banner { flex-direction: column; gap: 10px; }
+    }
+
+    /* Architecture */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+    .arch-stack {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .arch-row {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 8px 20px;
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--line-light);
+      align-items: baseline;
+    }
+    .arch-row:last-child { border-bottom: none; }
+    .arch-label { color: var(--ink-soft); }
+    .arch-value { font-size: 15px; font-weight: 550; color: var(--ink); line-height: 1.5; }
+    .arch-note {
+      grid-column: 2;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+    .tool-list { padding: 8px 28px 0; }
+    .tool-item {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line-light);
+      align-items: baseline;
+    }
+    .tool-item:last-child { border-bottom: none; }
+    .tool-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--ink);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+    .tool-desc { font-size: 13px; color: var(--ink-muted); line-height: 1.7; }
+    .tools-footnote {
+      margin: 20px 28px 28px;
+      padding: 18px 20px;
+      background: #f8f7f4;
+      border: 1px solid var(--line-light);
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--ink-muted);
+    }
+    @media (max-width: 1120px) { .arch-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) {
+      .arch-row { grid-template-columns: 1fr; gap: 4px; }
+      .arch-note { grid-column: auto; }
+      .tool-item { grid-template-columns: 1fr; gap: 4px; }
+    }
+
+    /* Roadmap */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .roadmap-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+    .roadmap-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: #d2cec4;
+    }
+    .roadmap-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .roadmap-badge { padding: 7px 10px; border-radius: 5px; font-size: 10px; }
+    .roadmap-horizon { color: var(--ink-soft); padding-top: 6px; }
+    .roadmap-card h3 { font-size: 20px; margin-bottom: 8px; }
+    .roadmap-goal {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+    .roadmap-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; flex-grow: 1; }
+    .roadmap-list li {
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.75;
+      padding-left: 14px;
+      position: relative;
+    }
+    .roadmap-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.72em;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #bdb9ae;
+    }
+    .roadmap-accept {
+      padding-top: 18px;
+      border-top: 1px solid var(--line-light);
+    }
+    .accept-label { color: var(--ink-soft); display: block; margin-bottom: 8px; }
+    .roadmap-accept p { font-size: 13px; color: var(--ink-muted); line-height: 1.75; }
+    @media (max-width: 1200px) { .roadmap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .roadmap-grid { grid-template-columns: 1fr; } }
+
+    /* Success */
+    .success-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 56px;
+      align-items: start;
+    }
+    .success-left h2 { margin-bottom: 20px; }
+    .success-quote {
+      margin-top: 32px;
+      padding: 24px 0 0 24px;
+      border-left: 3px solid var(--teal);
+    }
+    .success-quote p {
+      font-size: 18px;
+      line-height: 1.8;
+      color: var(--ink-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.01em;
+      max-width: 520px;
+    }
+    .success-list {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .success-item {
+      display: flex;
+      gap: 20px;
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--line-light);
+      align-items: flex-start;
+    }
+    .success-item:last-child { border-bottom: none; }
+    .success-num { color: var(--teal); min-width: 24px; padding-top: 3px; }
+    .success-item p { font-size: 15px; color: var(--ink-muted); line-height: 1.75; }
+    @media (max-width: 1020px) { .success-layout { grid-template-columns: 1fr; gap: 36px; } }
+
+    /* Footer */
+    .footer {
+      padding: 56px 0 0;
+      background: #f2f0eb;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid #d9d6ce;
+      flex-wrap: wrap;
+    }
+    .footer-mark-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .footer-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .footer-tagline {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--ink-muted);
+      max-width: 360px;
+    }
+    .footer-links { display: flex; gap: 64px; flex-wrap: wrap; }
+    .footer-col { display: flex; flex-direction: column; gap: 10px; min-width: 180px; }
+    .footer-label { color: var(--ink-soft); margin-bottom: 8px; display: block; }
+    .footer-col a { font-size: 14px; color: var(--ink-muted); text-decoration: none; }
+    .footer-col a:hover { color: var(--ink); text-decoration: underline; }
+    .footer-text { font-size: 14px; color: var(--ink-muted); line-height: 1.7; }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 0 36px;
+      flex-wrap: wrap;
+    }
+    .footer-bottom p { color: #7a7f8a; margin: 0; }
+
+    /* Responsive tweaks */
+    @media (max-width: 700px) {
+      .section { padding: 72px 0; }
+      .container { width: min(100% - 40px, var(--max)); }
+      .topbar-inner { width: min(100% - 40px, var(--max)); }
+      .hero-inner { width: min(100% - 40px, var(--max)); }
+      .summary-grid { width: min(100% - 40px, var(--max)); }
+      .footer-links { gap: 32px; }
+      .btn { width: 100%; justify-content: center; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+    }
+
+    /* Focus */
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Print */
+    @media print {
+      .topbar { position: static; backdrop-filter: none; }
+      .hero { padding-top: 0; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .workflow-card, .principle-card, .roadmap-card, .kpi-panel, .anatomy-panel, .case-card, .tools-panel, .arch-stack, .success-list {
+        box-shadow: none; break-inside: avoid;
+      }
+    }
+  </style>
+
+  <script>
+    // Scroll reveal (respect reduced motion)
+    (function () {
+      var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var items = document.querySelectorAll('.reveal');
+      if (prefersReduced) {
+        items.forEach(function (el) { el.classList.add('visible'); });
+        return;
+      }
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      items.forEach(function (el) { observer.observe(el); });
+    })();
+  </script>
+</body>
+</html>

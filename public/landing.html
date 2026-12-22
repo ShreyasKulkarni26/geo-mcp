@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEO Probe — See how AI recommends your brand</title>
+  <meta name="description" content="GEO Probe is a free MCP tool that measures whether AI assistants recommend, mention, and cite your brand. Run a brand-blind probe and get an evidence-based report.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --bg-warm: #f3f1ec;
+      --surface: #ffffff;
+      --surface-alt: #fcfcfa;
+      --ink: #14171f;
+      --ink-muted: #5a6275;
+      --ink-soft: #7a8191;
+      --line: #e4e1d8;
+      --line-light: #eae8e1;
+      --terracotta: #d96b43;
+      --terracotta-soft: #f6ebe7;
+      --ochre: #e09f3e;
+      --ochre-soft: #fbf3e3;
+      --teal: #2a7b76;
+      --teal-soft: #e8f2f1;
+      --sky: #e8f4f8;
+      --daylight: #fdf6e9;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(20, 23, 31, 0.04);
+      --shadow-hover: 0 10px 32px rgba(20, 23, 31, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --max: 1280px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img, svg { display: block; }
+    a { color: var(--teal); text-decoration: none; text-underline-offset: 3px; }
+    a:hover { text-decoration: underline; }
+    p, h1, h2, h3, h4, h5 { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    button { font: inherit; color: inherit; background: none; border: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    input, select { font: inherit; color: inherit; margin: 0; }
+    .container { width: min(100% - 48px, var(--max)); margin-inline: auto; }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .section-index {
+      display: inline-flex; align-items: center; gap: 14px;
+      color: var(--ink-muted); margin-bottom: 20px;
+    }
+    .section-index::before { content: ''; width: 32px; height: 1px; background: var(--terracotta); flex-shrink: 0; }
+    .section-label { color: var(--terracotta); }
+    h1, h2, h3, h4 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.025em; line-height: 1.1; font-weight: 700;
+    }
+    h2 { font-size: clamp(30px, 4.2vw, 48px); line-height: 1.12; max-width: 820px; }
+    h3 { font-size: 20px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 650; }
+    .lead { font-size: 18px; line-height: 1.8; color: var(--ink-muted); max-width: 720px; }
+    .section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+    .section-alt { background: #f6f5f1; }
+    .section-header { margin-bottom: 48px; }
+    .section-header p { margin-top: 20px; }
+
+    /* Reveal */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Top bar */
+    .topbar {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+      background: rgba(250, 249, 246, 0.86);
+      backdrop-filter: saturate(120%) blur(14px);
+      -webkit-backdrop-filter: saturate(120%) blur(14px);
+      border-bottom: 1px solid rgba(228, 225, 216, 0.8);
+    }
+    .topbar-inner {
+      width: min(100% - 48px, var(--max)); margin-inline: auto;
+      min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+    .brand:hover { text-decoration: none; }
+    .brand-mark { width: 32px; height: 32px; flex-shrink: 0; }
+    .brand-name { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+    .brand-name span { color: var(--ink-muted); font-weight: 500; }
+    .nav { display: flex; align-items: center; gap: 28px; }
+    .nav-link {
+      font-size: 14px; color: var(--ink-muted); text-decoration: none; transition: color 0.2s ease;
+    }
+    .nav-link:hover { color: var(--ink); text-decoration: none; }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 18px; font-size: 13px; font-weight: 550;
+      color: var(--ink); background: transparent;
+      border: 1px solid #cfcac0; border-radius: 8px;
+      text-decoration: none; transition: all 0.25s var(--ease);
+    }
+    .nav-cta:hover { background: #fff; border-color: #a8a49a; text-decoration: none; transform: translateY(-1px); }
+    @media (max-width: 760px) {
+      .nav-link { display: none; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 14px 22px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 550;
+      border-radius: 8px; border: 1px solid transparent; cursor: pointer;
+      transition: all 0.25s var(--ease); text-decoration: none; white-space: nowrap;
+    }
+    .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-primary:hover { background: #2a2f3a; transform: translateY(-1px); text-decoration: none; color: #fff; }
+    .btn-secondary { background: transparent; color: var(--ink); border-color: #cfcac0; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.7); border-color: #a8a49a; text-decoration: none; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* Hero */
+    .hero {
+      padding-top: 68px;
+      background:
+        radial-gradient(ellipse 900px 520px at 75% 25%, rgba(232, 244, 248, 0.95) 0%, rgba(232, 244, 248, 0.0) 70%),
+        radial-gradient(ellipse 700px 500px at 15% 75%, rgba(253, 246, 233, 0.95) 0%, rgba(253, 246, 233, 0.0) 72%),
+        linear-gradient(180deg, #fbfaf7 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--line);
+      overflow: clip;
+    }
+    .hero-inner {
+      width: min(100% - 48px, var(--max)); margin-inline: auto;
+      padding: 64px 0 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 48px;
+      align-items: center;
+      min-height: calc(100vh - 68px);
+    }
+    .hero-kicker {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 28px; color: var(--ink-muted); flex-wrap: wrap;
+    }
+    .kicker-line { width: 28px; height: 1px; background: var(--terracotta); }
+    .hero h1 {
+      font-size: clamp(42px, 5.6vw, 76px);
+      line-height: 0.99; letter-spacing: -0.04em; font-weight: 800;
+      max-width: 760px; margin-bottom: 28px;
+    }
+    .hero h1 .soft { color: #6a7080; font-weight: 700; }
+    .hero-lead {
+      font-size: 19px; line-height: 1.85; color: var(--ink-muted);
+      max-width: 600px; margin-bottom: 32px;
+    }
+    .hero-points { display: flex; flex-direction: column; gap: 14px; margin-bottom: 36px; }
+    .hero-point { display: flex; align-items: flex-start; gap: 14px; font-size: 15px; color: var(--ink-muted); line-height: 1.7; }
+    .point-icon {
+      width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; margin-top: 2px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--teal-soft); color: var(--teal);
+    }
+    .point-icon svg { width: 13px; height: 13px; }
+    .hero-trust {
+      display: flex; gap: 10px 24px; flex-wrap: wrap; padding-top: 28px; border-top: 1px solid var(--line);
+    }
+    .trust-item { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-muted); }
+    .trust-dot { width: 4px; height: 4px; border-radius: 50%; background: #bdb9ae; flex-shrink: 0; }
+
+    /* Signup card */
+    .signup-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(20, 23, 31, 0.06);
+      padding: 36px;
+      position: relative;
+    }
+    .signup-card::before {
+      content: '';
+      position: absolute; top: 16px; right: 16px; bottom: 16px; left: 16px;
+      border: 1px solid #efede8; border-radius: 8px; pointer-events: none;
+    }
+    .card-eyebrow { color: var(--ink-soft); margin-bottom: 14px; display: block; position: relative; }
+    .signup-card h2 {
+      font-size: 28px; line-height: 1.2; margin-bottom: 10px; max-width: none; position: relative;
+    }
+    .card-sub {
+      font-size: 15px; line-height: 1.75; color: var(--ink-muted); margin-bottom: 28px; position: relative;
+    }
+    .signup-form { display: flex; flex-direction: column; gap: 18px; position: relative; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field-label {
+      font-size: 13px; font-weight: 550; color: var(--ink); letter-spacing: -0.01em;
+    }
+    .field-label .optional { color: var(--ink-soft); font-weight: 400; }
+    .input, .select {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+      background: #fbfaf8;
+      border: 1px solid #d9d6ce;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .input::placeholder { color: #9aa0aa; }
+    .input:hover, .select:hover { border-color: #b9b5ab; }
+    .input:focus, .select:focus {
+      border-color: #8fbab7;
+      box-shadow: 0 0 0 4px rgba(42, 123, 118, 0.07);
+      background: #fff;
+    }
+    .select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235a6275' stroke-width='1.8'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 42px;
+      cursor: pointer;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-note {
+      font-size: 12px; line-height: 1.7; color: var(--ink-soft); margin-top: -4px;
+    }
+    .submit-btn {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 6px;
+      padding: 14px 22px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .submit-btn:hover { background: #2a2f3a; transform: translateY(-1px); }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn svg { width: 15px; height: 15px; }
+    .form-footer {
+      margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line-light);
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 12px; line-height: 1.75; color: var(--ink-soft); position: relative;
+    }
+    .form-footer svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 3px; color: #8a8f99; }
+    .form-footer a { color: var(--ink-muted); text-decoration: underline; text-decoration-color: #cfcac0; }
+
+    /* Success state */
+    .signup-success { display: none; position: relative; }
+    .signup-success.show { display: block; }
+    .signup-form-wrap.hidden { display: none; }
+    .success-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 14px; background: #ecf6f2; border: 1px solid #cde3d8;
+      border-radius: 999px; color: #2f7a5e; margin-bottom: 20px;
+    }
+    .success-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: #3a9d6a; box-shadow: 0 0 0 4px rgba(58,157,106,0.1); }
+    .signup-success h3 { font-size: 24px; margin-bottom: 10px; }
+    .success-lead { font-size: 15px; line-height: 1.8; color: var(--ink-muted); margin-bottom: 24px; }
+    .endpoint-box {
+      background: #f8f7f4; border: 1px solid var(--line); border-radius: 10px;
+      padding: 18px; margin-bottom: 24px;
+    }
+    .endpoint-label { color: var(--ink-soft); display: block; margin-bottom: 10px; }
+    .endpoint-row { display: flex; gap: 10px; align-items: stretch; }
+    .endpoint-value {
+      flex: 1; min-width: 0;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 12px; line-height: 1.6; color: var(--ink);
+      background: #fff; border: 1px solid #dddad2; border-radius: 7px;
+      word-break: break-all;
+    }
+    .copy-btn {
+      padding: 0 16px;
+      font-size: 13px; font-weight: 550; color: var(--ink);
+      background: #fff; border: 1px solid #cfcac0; border-radius: 7px;
+      cursor: pointer; transition: all 0.2s ease; white-space: nowrap;
+      min-height: 44px;
+    }
+    .copy-btn:hover { border-color: #a8a49a; background: #fafaf8; }
+    .copy-btn.copied { color: #2f7a5e; border-color: #b9daca; background: #f3faf7; }
+    .next-steps { display: flex; flex-direction: column; gap: 0; }
+    .next-step {
+      display: flex; gap: 16px; padding: 14px 0;
+      border-bottom: 1px solid var(--line-light); align-items: flex-start;
+    }
+    .next-step:last-child { border-bottom: none; padding-bottom: 0; }
+    .step-n {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
+      color: var(--terracotta); min-width: 22px; padding-top: 3px;
+    }
+    .step-body { font-size: 14px; line-height: 1.75; color: var(--ink-muted); }
+    .step-body strong { color: var(--ink); font-weight: 600; }
+    .step-body code {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      background: #f0eeea; padding: 2px 6px; border-radius: 4px; color: var(--ink);
+      word-break: break-all;
+    }
+    .reset-link {
+      margin-top: 22px; font-size: 13px; color: var(--ink-soft);
+      text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+      background: none; border: none; padding: 0; font-family: inherit;
+    }
+    .reset-link:hover { color: var(--ink); }
+
+    @media (max-width: 1100px) {
+      .hero-inner { grid-template-columns: 1fr; min-height: auto; gap: 36px; padding: 52px 0 44px; }
+      .signup-card { max-width: 720px; }
+    }
+    @media (max-width: 700px) {
+      .container { width: min(100% - 40px, var(--max)); }
+      .topbar-inner { width: min(100% - 40px, var(--max)); }
+      .hero-inner { width: min(100% - 40px, var(--max)); }
+      .form-row { grid-template-columns: 1fr; gap: 18px; }
+      .signup-card { padding: 28px 24px; }
+      .endpoint-row { flex-direction: column; }
+      .copy-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="GEO Probe home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="11" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="21" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="16" cy="21" r="7.5" stroke="#D96B43" stroke-width="1.2"/>
+          <circle cx="16" cy="15.5" r="1.8" fill="#14171f"/>
+        </svg>
+        <div class="brand-name">GEO Probe <span>/ MCP</span></div>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a class="nav-link" href="#how-it-works">How it works</a>
+        <a class="nav-link" href="#what-you-get">What you get</a>
+        <a class="nav-link" href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="nav-cta" href="#get-access">Get free access</a>
+      </nav>
+    </div>
+  </header>
+  <!-- Hero -->
+  <main class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-kicker mono">
+          <span class="kicker-line"></span>
+          <span>Generative Engine Optimization</span>
+          <span style="color:#c9c5bc;">/</span>
+          <span>Free MCP Tool</span>
+        </div>
+        <h1>See how AI <span class="soft">recommends</span> your brand.</h1>
+        <p class="hero-lead">
+          GEO Probe runs brand-blind buying questions through your own AI assistant to measure whether your brand gets recommended, mentioned, and cited&mdash;then delivers an evidence-based report on what to fix.
+        </p>
+        <div class="hero-points">
+          <div class="hero-point">
+            <span class="point-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5l4 4L19 7"/></svg></span>
+            <span><strong style="color:var(--ink); font-weight:550;">Brand-blind by design.</strong> Real buying questions, no prompted preference.</span>
+          </div>
+          <div class="hero-point">
+            <span class="point-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5l4 4L19 7"/></svg></span>
+            <span><strong style="color:var(--ink); font-weight:550;">Evidence you can trace.</strong> Every metric ties back to questions, answers, and sources.</span>
+          </div>
+          <div class="hero-point">
+            <span class="point-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.5l4 4L19 7"/></svg></span>
+            <span><strong style="color:var(--ink); font-weight:550;">Works in your AI assistant.</strong> Connect via MCP to ChatGPT, Claude, Gemini, Perplexity, and more.</span>
+          </div>
+        </div>
+        <div class="hero-trust">
+          <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>Free to use</span>
+          <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>No credit card</span>
+          <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>No fabricated scores</span>
+          <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>Open source</span>
+        </div>
+      </div>
+
+      <!-- Signup card -->
+      <div class="signup-card" id="get-access" aria-labelledby="signup-heading">
+        <div class="signup-form-wrap" id="signupFormWrap">
+          <span class="card-eyebrow mono">Get free access</span>
+          <h2 id="signup-heading">Run your first probe.</h2>
+          <p class="card-sub">Sign up to get the MCP endpoint and setup steps. It&rsquo;s free&mdash;we just want to know who&rsquo;s using it.</p>
+
+          <form class="signup-form" id="signupForm" novalidate>
+            <div class="field">
+              <label class="field-label" for="workEmail">Work email</label>
+              <input class="input" type="email" id="workEmail" name="workEmail" placeholder="you@company.com" autocomplete="email" required>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label" for="website">Brand website</label>
+                <input class="input" type="text" id="website" name="website" placeholder="yourbrand.com" autocomplete="url" required>
+              </div>
+              <div class="field">
+                <label class="field-label" for="assistant">AI assistant</label>
+                <select class="select" id="assistant" name="assistant">
+                  <option value="ChatGPT">ChatGPT</option>
+                  <option value="Claude">Claude</option>
+                  <option value="Gemini">Gemini</option>
+                  <option value="Perplexity">Perplexity</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="role">Your role <span class="optional">(optional)</span></label>
+              <input class="input" type="text" id="role" name="role" placeholder="e.g. Founder, Growth, SEO, Marketing">
+            </div>
+            <p class="form-note" id="formNote">No spam. We&rsquo;ll only reach out about GEO Probe updates you&rsquo;d actually care about.</p>
+            <button type="button" class="submit-btn" id="submitBtn">
+              <span>Get access</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <p class="form-error" id="formError" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="form-footer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+            <span>Free forever for the core probe. Your Run Code is private and never published in reports. <a href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">View the source</a>.</span>
+          </div>
+        </div>
+
+        <div class="signup-success" id="signupSuccess" aria-live="polite">
+          <div class="success-badge mono"><span class="dot" aria-hidden="true"></span>You're in</div>
+          <h3>Your access is ready.</h3>
+          <p class="success-lead">Connect GEO Probe to your AI assistant using the MCP endpoint below. The server will guide you through the probe step by step.</p>
+
+          <div class="endpoint-box">
+            <span class="endpoint-label mono">MCP endpoint</span>
+            <div class="endpoint-row">
+              <div class="endpoint-value" id="endpointValue">https://geo-probe-mcp.hugo-fashion.workers.dev/</div>
+              <button type="button" class="copy-btn" id="copyBtn">Copy</button>
+            </div>
+          </div>
+
+          <div class="next-steps">
+            <div class="next-step">
+              <span class="step-n">01</span>
+              <p class="step-body"><strong>Add the MCP server</strong> in your AI assistant&rsquo;s connector/MCP settings using the endpoint above.</p>
+            </div>
+            <div class="next-step">
+              <span class="step-n">02</span>
+              <p class="step-body"><strong>Start a probe</strong> by saying <code>Probe yourbrand.com</code> in a new chat.</p>
+            </div>
+            <div class="next-step">
+              <span class="step-n">03</span>
+              <p class="step-body"><strong>Approve the plan</strong> and let the assistant run the brand-blind questions. You&rsquo;ll get a hosted report when it&rsquo;s done.</p>
+            </div>
+          </div>
+
+          <button type="button" class="reset-link" id="resetBtn">Use a different email</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <!-- How it works -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>01</span><span class="section-label">How it works</span></div>
+        <h2>Four phases. One honest measurement.</h2>
+        <p class="lead">GEO Probe uses your own AI assistant and browsing capability for the research. The server orchestrates the workflow, stores results, calculates metrics, and publishes the report.</p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card reveal">
+          <div class="step-card-top"><span class="step-index mono">Phase 01</span><span class="step-accent" style="background:#d9d6ce;"></span></div>
+          <h3>Create &amp; approve</h3>
+          <p>Give it a website. It reads the site, maps the market and competitors, and proposes neutral buying questions for your approval.</p>
+          <div class="step-foot mono">Quick: 12 questions &middot; Full: 36</div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-card-top"><span class="step-index mono">Phase 02</span><span class="step-accent" style="background:var(--terracotta);"></span></div>
+          <h3>Brand-blind run</h3>
+          <p>Questions arrive in batches of three. Your assistant searches independently and records ordered recommendations, reasons, and actual source URLs.</p>
+          <div class="step-foot mono">No prompted brand preference</div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-card-top"><span class="step-index mono">Phase 03</span><span class="step-accent" style="background:var(--teal);"></span></div>
+          <h3>Diagnose</h3>
+          <p>Now the brand is revealed. It investigates lost questions, checks AI claims against your website, and audits key content and technical signals.</p>
+          <div class="step-foot mono">Ok / wrong / unclear verdicts</div>
+        </article>
+        <article class="step-card reveal">
+          <div class="step-card-top"><span class="step-index mono">Phase 04</span><span class="step-accent" style="background:var(--ochre);"></span></div>
+          <h3>Get the report</h3>
+          <p>A hosted, shareable HTML report with clear metrics, competitor comparisons, cited domains, and expandable question-level evidence.</p>
+          <div class="step-foot mono">Shareable link</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- What you get -->
+  <section class="section section-alt" id="what-you-get">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>02</span><span class="section-label">What you get</span></div>
+        <h2>A research product, not a vanity score.</h2>
+        <p class="lead">Every metric has a definition and a denominator. No arbitrary 0&ndash;100 GEO score, no invented citations, no black-box numbers.</p>
+      </div>
+
+      <div class="deliverable-grid">
+        <div class="deliverable-main reveal">
+          <div class="metric-strip">
+            <div class="metric-tile">
+              <span class="metric-label mono">Appearance rate</span>
+              <div class="metric-name">Are you recommended?</div>
+              <p>Share of tested questions where your brand appeared in recommendations.</p>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label mono">Average position</span>
+              <div class="metric-name">How high do you rank?</div>
+              <p>Mean recommendation rank when present, with the denominator disclosed.</p>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label mono">Share of voice</span>
+              <div class="metric-name">Who wins the answer?</div>
+              <p>Your brand&rsquo;s recommendation share versus the competitors in the run.</p>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label mono">Citation rate</span>
+              <div class="metric-name">Are you cited?</div>
+              <p>Share of questions where your domain was cited as a source.</p>
+            </div>
+          </div>
+          <div class="visual-band" aria-hidden="true">
+            <svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+              <defs>
+                <pattern id="bandGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#e6e3da" stroke-width="0.7"/>
+                </pattern>
+                <linearGradient id="bandWarm" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#e8f4f8" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#fdf6e9" stop-opacity="0.65"/>
+                </linearGradient>
+              </defs>
+              <rect width="960" height="220" fill="url(#bandWarm)"/>
+              <rect width="960" height="220" fill="url(#bandGrid)"/>
+              <circle cx="230" cy="115" r="86" fill="none" stroke="#14171f" stroke-width="1" opacity="0.65"/>
+              <circle cx="310" cy="115" r="68" fill="none" stroke="#d96b43" stroke-width="1.2"/>
+              <circle cx="270" cy="115" r="42" fill="#d96b43" opacity="0.06"/>
+              <path d="M 0 190 C 180 190, 260 60, 480 60 C 660 60, 740 140, 960 140" fill="none" stroke="#2a7b76" stroke-width="1" stroke-dasharray="5 5"/>
+              <circle cx="480" cy="60" r="4" fill="#2a7b76"/>
+              <circle cx="310" cy="115" r="4" fill="#d96b43"/>
+              <line x1="310" y1="115" x2="480" y2="60" stroke="#bdb9ae" stroke-width="0.8"/>
+              <text x="40" y="40" font-family="'JetBrains Mono', monospace" font-size="10" fill="#7a8191" letter-spacing="1.5">EVIDENCE LAYER</text>
+              <text x="760" y="196" font-family="'JetBrains Mono', monospace" font-size="10" fill="#7a8191" letter-spacing="1.5">01 / REPORT</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="deliverable-aside reveal">
+          <div class="aside-head">
+            <span class="aside-label mono">Inside every report</span>
+            <h3>Everything inspectable</h3>
+          </div>
+          <ul class="feature-list">
+            <li><span class="feature-num mono">A</span><div><strong>Overview &amp; KPI cards</strong><span>Clear definitions, real denominators.</span></div></li>
+            <li><span class="feature-num mono">B</span><div><strong>Appearance &amp; share of voice</strong><span>Where you stand against competitors.</span></div></li>
+            <li><span class="feature-num mono">C</span><div><strong>Intent &amp; source mix</strong><span>Which buying contexts and domains matter.</span></div></li>
+            <li><span class="feature-num mono">D</span><div><strong>Lost questions</strong><span>Actionable gaps with alternative brands and cited domains.</span></div></li>
+            <li><span class="feature-num mono">E</span><div><strong>Question traces</strong><span>Expandable per-question answers, reasons, and URLs.</span></div></li>
+            <li><span class="feature-num mono">F</span><div><strong>Fact checks &amp; site checklist</strong><span>AI claims checked against your actual site.</span></div></li>
+          </ul>
+          <a class="sample-link" href="https://geo-probe-mcp.hugo-fashion.workers.dev/r/afd5b8174bb538686ff4db832e3c27b04c51052a" target="_blank" rel="noopener noreferrer">
+            <span>View a sample report</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="16" height="16" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Principles / FAQ -->
+  <section class="section" id="principles">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-index mono"><span>03</span><span class="section-label">Why trust it</span></div>
+        <h2>Measure first. Optimise second.</h2>
+        <p class="lead">The product is built around a few firm rules that keep the measurement honest and useful.</p>
+      </div>
+      <div class="trust-grid">
+        <div class="trust-card reveal">
+          <div class="trust-num mono">01</div>
+          <h3>No manufactured metrics</h3>
+          <p>No fabricated citations, rankings, appearances, or invented composite score. If data is weak, the report says so.</p>
+        </div>
+        <div class="trust-card reveal">
+          <div class="trust-num mono">02</div>
+          <h3>Brand-blind measurement</h3>
+          <p>The target brand is not introduced into the question or research instructions during the measurement phase.</p>
+        </div>
+        <div class="trust-card reveal">
+          <div class="trust-num mono">03</div>
+          <h3>Brand-aware diagnosis</h3>
+          <p>Only after blind testing is complete does the diagnosis inspect your website to explain observed gaps.</p>
+        </div>
+        <div class="trust-card reveal">
+          <div class="trust-num mono">04</div>
+          <h3>Free infrastructure</h3>
+          <p>Built on Cloudflare Workers, D1, and KV. Open source and designed to stay free at the core.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="start">
+    <div class="container">
+      <div class="cta-panel reveal">
+        <div class="cta-copy">
+          <div class="section-index mono" style="margin-bottom:16px;"><span>04</span><span class="section-label">Get started</span></div>
+          <h2>Find out what AI really says about your brand.</h2>
+          <p>Free signup. No credit card. Connect the MCP, approve a neutral question set, and get an evidence-backed report.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="#get-access">Get free access <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-secondary" href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">Explore the code</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-mark-row">
+          <svg class="brand-mark" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="11" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+            <circle cx="21" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+            <circle cx="16" cy="21" r="7.5" stroke="#D96B43" stroke-width="1.2"/>
+            <circle cx="16" cy="15.5" r="1.8" fill="#14171f"/>
+          </svg>
+          <span class="footer-name">GEO Probe</span>
+        </div>
+        <p class="footer-tagline">A structured research and diagnosis product for brand visibility in AI-generated recommendations.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <span class="footer-label mono">Project</span>
+          <a href="https://github.com/ShreyasKulkarni26/geo-mcp" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+          <a href="https://geo-probe-mcp.hugo-fashion.workers.dev/" target="_blank" rel="noopener noreferrer">Live MCP endpoint</a>
+          <a href="https://geo-probe-mcp.hugo-fashion.workers.dev/r/afd5b8174bb538686ff4db832e3c27b04c51052a" target="_blank" rel="noopener noreferrer">Sample report</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-label mono">Navigate</span>
+          <a href="#how-it-works">How it works</a>
+          <a href="#what-you-get">What you get</a>
+          <a href="#principles">Why trust it</a>
+          <a href="/handoff.html">v2 handoff report</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="mono">GEO Probe / Visibility Probe MCP &middot; Built on Cloudflare Workers</p>
+      <p class="mono">Evidence over manufactured metrics</p>
+    </div>
+  </footer>
+  <style>
+    /* Steps */
+    .steps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    .step-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 28px; display: flex; flex-direction: column;
+      transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+    .step-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: #d2cec4; }
+    .step-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .step-index { color: var(--ink-soft); }
+    .step-accent { width: 24px; height: 3px; border-radius: 2px; }
+    .step-card h3 { margin-bottom: 12px; font-size: 20px; }
+    .step-card > p { font-size: 14px; line-height: 1.8; color: var(--ink-muted); flex-grow: 1; }
+    .step-foot {
+      margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-light);
+      color: var(--ink-soft); font-size: 10px;
+    }
+    @media (max-width: 1150px) { .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .steps-grid { grid-template-columns: 1fr; } }
+
+    /* Deliverables */
+    .deliverable-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px; align-items: stretch; }
+    .deliverable-main, .deliverable-aside {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .metric-strip {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line); flex-grow: 1;
+    }
+    .metric-tile {
+      padding: 28px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    .metric-tile:nth-child(2n) { border-right: none; }
+    .metric-tile:nth-child(3), .metric-tile:nth-child(4) { border-bottom: none; }
+    .metric-label { color: var(--ink-soft); display: block; margin-bottom: 12px; }
+    .metric-name {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 18px; font-weight: 650;
+      letter-spacing: -0.015em; color: var(--ink); margin-bottom: 8px;
+    }
+    .metric-tile p { font-size: 13px; line-height: 1.75; color: var(--ink-muted); }
+    .visual-band { height: 200px; border-top: 1px solid var(--line); background: #fcfcfa; }
+    .visual-band svg { width: 100%; height: 100%; }
+
+    .aside-head { padding: 28px 28px 0; }
+    .aside-label { color: var(--ink-soft); display: block; margin-bottom: 8px; }
+    .aside-head h3 { font-size: 22px; }
+    .feature-list { padding: 16px 28px 12px; flex-grow: 1; }
+    .feature-list li {
+      display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line-light); align-items: flex-start;
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-num {
+      width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #f4f2ed; color: var(--terracotta);
+    }
+    .feature-list strong { display: block; font-size: 14px; color: var(--ink); font-weight: 600; margin-bottom: 3px; }
+    .feature-list span:not(.feature-num) { display: block; font-size: 13px; color: var(--ink-muted); line-height: 1.7; }
+    .sample-link {
+      margin: 0 28px 28px; padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #f8f7f4; border: 1px solid var(--line-light); border-radius: 8px;
+      font-size: 14px; font-weight: 550; color: var(--ink); text-decoration: none;
+      transition: all 0.25s var(--ease);
+    }
+    .sample-link:hover { background: #fff; border-color: #cfcac0; text-decoration: none; transform: translateY(-1px); }
+    @media (max-width: 1120px) { .deliverable-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .metric-strip { grid-template-columns: 1fr; }
+      .metric-tile { border-right: none; }
+      .metric-tile:nth-child(3) { border-bottom: 1px solid var(--line); }
+      .visual-band { height: 160px; }
+    }
+
+    /* Trust grid */
+    .trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    .trust-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 28px; transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease), border-color 0.28s var(--ease);
+    }
+    .trust-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: #d2cec4; }
+    .trust-num { color: var(--terracotta); display: block; margin-bottom: 20px; }
+    .trust-card h3 { font-size: 18px; margin-bottom: 10px; }
+    .trust-card p { font-size: 14px; line-height: 1.8; color: var(--ink-muted); }
+    @media (max-width: 1150px) { .trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .trust-grid { grid-template-columns: 1fr; } }
+
+    /* CTA */
+    .cta-section { padding: 96px 0; }
+    .cta-panel {
+      padding: 56px;
+      border-radius: 16px;
+      border: 1px solid #e2ded5;
+      background:
+        radial-gradient(ellipse 620px 360px at 85% 20%, rgba(232, 244, 248, 0.9) 0%, rgba(232, 244, 248, 0) 70%),
+        radial-gradient(ellipse 540px 340px at 12% 85%, rgba(253, 246, 233, 0.95) 0%, rgba(253, 246, 233, 0) 70%),
+        #ffffff;
+      box-shadow: var(--shadow);
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; flex-wrap: wrap;
+    }
+    .cta-copy { max-width: 680px; }
+    .cta-copy h2 { margin-bottom: 16px; }
+    .cta-copy p { font-size: 16px; line-height: 1.85; color: var(--ink-muted); max-width: 580px; }
+    .cta-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    @media (max-width: 700px) { .cta-section { padding: 72px 0; } .cta-panel { padding: 36px 28px; } .cta-actions { width: 100%; flex-direction: column; } .cta-actions .btn { width: 100%; } }
+
+    /* Footer */
+    .footer { padding: 56px 0 0; background: #f2f0eb; }
+    .footer-inner {
+      display: flex; justify-content: space-between; gap: 40px;
+      padding-bottom: 36px; border-bottom: 1px solid #d9d6ce; flex-wrap: wrap;
+    }
+    .footer-mark-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .footer-name { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    .footer-tagline { font-size: 14px; line-height: 1.8; color: var(--ink-muted); max-width: 360px; }
+    .footer-links { display: flex; gap: 64px; flex-wrap: wrap; }
+    .footer-col { display: flex; flex-direction: column; gap: 10px; min-width: 180px; }
+    .footer-label { color: var(--ink-soft); margin-bottom: 8px; display: block; }
+    .footer-col a { font-size: 14px; color: var(--ink-muted); text-decoration: none; }
+    .footer-col a:hover { color: var(--ink); text-decoration: underline; }
+    .footer-bottom {
+      display: flex; justify-content: space-between; gap: 16px;
+      padding: 22px 0 36px; flex-wrap: wrap;
+    }
+    .footer-bottom p { color: #7a7f8a; margin: 0; }
+
+    /* Form error */
+    .form-error { font-size: 13px; color: #b5452c; min-height: 0; line-height: 1.6; }
+    .form-error:not(:empty) { padding: 10px 14px; background: #fdf0ec; border: 1px solid #f2d4ca; border-radius: 7px; }
+    .input.invalid { border-color: #d96b43; background: #fffaf8; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 4px;
+    }
+    @media (max-width: 700px) {
+      .section { padding: 72px 0; }
+      .footer-links { gap: 32px; }
+    }
+    @media print {
+      .topbar { position: static; backdrop-filter: none; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      // Scroll reveal
+      var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var items = document.querySelectorAll('.reveal');
+      if (prefersReduced) {
+        items.forEach(function (el) { el.classList.add('visible'); });
+      } else {
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        items.forEach(function (el) { observer.observe(el); });
+      }
+
+      // Signup form
+      // Set SIGNUP_ENDPOINT to your Worker/D1 signup route to persist registrations.
+      // When empty, the form confirms locally and stores the signup in localStorage.
+      var SIGNUP_ENDPOINT = '';
+      var form = document.getElementById('signupForm');
+      var formWrap = document.getElementById('signupFormWrap');
+      var success = document.getElementById('signupSuccess');
+      var email = document.getElementById('workEmail');
+      var website = document.getElementById('website');
+      var error = document.getElementById('formError');
+      var submitBtn = document.getElementById('submitBtn');
+      var copyBtn = document.getElementById('copyBtn');
+      var endpointValue = document.getElementById('endpointValue');
+      var resetBtn = document.getElementById('resetBtn');
+
+      function setError(msg, input) {
+        error.textContent = msg;
+        [email, website].forEach(function (el) { el.classList.remove('invalid'); });
+        if (input) input.classList.add('invalid');
+      }
+
+      email.addEventListener('input', function () {
+        email.classList.remove('invalid');
+        if (error.textContent) error.textContent = '';
+      });
+      website.addEventListener('input', function () {
+        website.classList.remove('invalid');
+        if (error.textContent) error.textContent = '';
+      });
+
+      function handleSignup(e) {
+        e.preventDefault();
+        var emailVal = email.value.trim();
+        var siteVal = website.value.trim();
+        var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+        var siteOk = /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/.*)?$/i.test(siteVal);
+
+        if (!emailOk) { setError('Please enter a valid work email address.', email); email.focus(); return; }
+        if (!siteOk) { setError('Please enter a valid website, e.g. yourbrand.com.', website); website.focus(); return; }
+
+        var payload = {
+          email: emailVal,
+          website: siteVal,
+          assistant: document.getElementById('assistant').value,
+          role: document.getElementById('role').value.trim(),
+          signedUpAt: new Date().toISOString()
+        };
+
+        try { localStorage.setItem('geo_probe_signup', JSON.stringify(payload)); } catch (err) { /* storage may be unavailable */ }
+
+        if (SIGNUP_ENDPOINT) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Creating access…';
+          fetch(SIGNUP_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).then(function (res) {
+            if (!res.ok) throw new Error('Signup failed');
+            showSuccess();
+          }).catch(function () {
+            setError('Could not complete signup right now. Please try again.', null);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span>Get access</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+          });
+          return;
+        }
+
+        showSuccess();
+      }
+
+      submitBtn.addEventListener('click', handleSignup);
+      form.addEventListener('submit', handleSignup);
+      form.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+          e.preventDefault();
+          handleSignup(e);
+        }
+      });
+
+      function showSuccess() {
+        error.textContent = '';
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.7';
+        formWrap.classList.add('hidden');
+        success.classList.add('show');
+        document.getElementById('get-access').scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+      }
+
+      copyBtn.addEventListener('click', function () {
+        var text = endpointValue.textContent.trim();
+        var done = function () {
+          copyBtn.textContent = 'Copied';
+          copyBtn.classList.add('copied');
+          setTimeout(function () { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            var range = document.createRange();
+            range.selectNodeContents(endpointValue);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            document.execCommand('copy');
+            done();
+          });
+        } else {
+          var range = document.createRange();
+          range.selectNodeContents(endpointValue);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          document.execCommand('copy');
+          done();
+        }
+      });
+
+      resetBtn.addEventListener('click', function () {
+        success.classList.remove('show');
+        formWrap.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        email.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
