@@ -3,6 +3,7 @@ export interface Env {
   ASSETS: Fetcher;
   OAUTH_KV: KVNamespace;
   PUBLIC_ORIGIN: string;
+  SIGNUP_ADMIN_TOKEN?: string;
   OAUTH_PROVIDER: any;
 }
 export type Intent = "informational" | "consideration" | "transactional";

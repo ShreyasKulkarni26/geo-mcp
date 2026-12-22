@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signups — GEO Probe</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#faf9f6; --bg-warm:#f3f1ec; --surface:#ffffff; --ink:#14171f; --ink-muted:#5a6275;
+      --ink-soft:#7a8191; --line:#e4e1d8; --terracotta:#d96b43; --teal:#2a7b76; --ochre:#e09f3e;
+      --sky:#e8f4f8; --daylight:#fdf6e9; --radius:12px;
+      --shadow:0 4px 20px rgba(20,23,31,.04); --ease:cubic-bezier(.22,1,.36,1);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:var(--teal);text-decoration:none;text-underline-offset:3px}
+    a:hover{text-decoration:underline}
+    h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-.025em;line-height:1.15;margin:0;font-weight:700}
+    p{margin:0}
+    .mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+    .container{width:min(100% - 56px,1180px);margin-inline:auto}
+    .topbar{border-bottom:1px solid var(--line);background:rgba(250,249,246,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+    .topbar-inner{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:16px}
+    .brand:hover{text-decoration:none}
+    .brand-mark{width:32px;height:32px}
+    .brand span{color:var(--ink-muted);font-weight:500}
+    .hero{padding:52px 0 44px;background:radial-gradient(ellipse 860px 440px at 78% 20%,rgba(232,244,248,.9),transparent 70%),radial-gradient(ellipse 680px 420px at 12% 80%,rgba(253,246,233,.9),transparent 72%),linear-gradient(180deg,#fbfaf7,var(--bg));border-bottom:1px solid var(--line)}
+    .kicker{display:flex;align-items:center;gap:14px;color:var(--ink-muted);margin-bottom:18px}
+    .kicker::before{content:'';width:28px;height:1px;background:var(--terracotta)}
+    h1{font-size:clamp(34px,4.8vw,54px);letter-spacing:-.04em;margin-bottom:12px}
+    .lead{color:var(--ink-muted);font-size:16px;max-width:720px}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .auth{padding:24px 26px;margin:32px 0 24px;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+    .field{display:flex;flex-direction:column;gap:7px;flex:1;min-width:240px}
+    .field label{color:var(--ink-soft)}
+    input,select{font:inherit;color:var(--ink);background:#fbfaf8;border:1px solid #d9d6ce;border-radius:8px;padding:10px 13px;outline:none;transition:border-color .2s,box-shadow .2s}
+    input:focus,select:focus{border-color:#8fbab7;box-shadow:0 0 0 3px rgba(42,123,118,.08)}
+    input::placeholder{color:#9aa0aa}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;font-size:13.5px;font-weight:550;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:all .25s var(--ease);text-decoration:none;white-space:nowrap}
+    .btn-primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .btn-primary:hover{background:#2a2f3a;color:#fff;transform:translateY(-1px);text-decoration:none}
+    .btn-secondary{background:var(--surface);color:var(--ink);border-color:#cfcac0}
+    .btn-secondary:hover{border-color:#a8a49a;transform:translateY(-1px);text-decoration:none}
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    .msg{font-size:13px;line-height:1.6;margin-top:14px;min-height:20px}
+    .msg.error{color:#b5452c}
+    .msg.ok{color:#2f7a5e}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+    .stat{padding:22px 24px;position:relative;overflow:hidden}
+    .stat::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent,var(--terracotta)),transparent 78%)}
+    .stat .s-lbl{display:block;color:var(--ink-soft);margin-bottom:12px}
+    .stat .s-val{font-family:'Plus Jakarta Sans',sans-serif;font-size:36px;font-weight:780;letter-spacing:-.04em;line-height:1}
+    .stat .s-sub{font-size:12.5px;color:var(--ink-muted);margin-top:8px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 26px;border-bottom:1px solid var(--line)}
+    .toolbar h2{font-size:20px}
+    .toolbar .count{color:var(--ink-soft);margin-left:10px}
+    .toolbar-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .toolbar-actions input{min-width:220px}
+    .table-scroll{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13.5px}
+    th{padding:13px 22px;text-align:left;color:var(--ink-soft);background:#faf9f6;border-bottom:1px solid var(--line);white-space:nowrap}
+    td{padding:14px 22px;border-bottom:1px solid #eeece6;color:var(--ink-muted);vertical-align:top}
+    tr:last-child td{border-bottom:none}
+    td.strong{color:var(--ink);font-weight:550}
+    .pill{display:inline-block;padding:4px 9px;border-radius:5px;background:#f3f1ec;color:var(--ink-muted);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.04em}
+    .pill.terracotta{background:#f6ebe7;color:#a84825}
+    .empty{padding:52px 24px;text-align:center;color:var(--ink-muted)}
+    .footer{margin-top:56px;padding:30px 0 44px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--ink-soft)}
+    .footer p{font-size:12.5px}
+    [hidden]{display:none!important}
+    @media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:620px){.container{width:min(100% - 36px,1180px)}.stats{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="11" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="21" cy="13" r="7.5" stroke="#14171f" stroke-width="1.2"/>
+          <circle cx="16" cy="21" r="7.5" stroke="#D96B43" stroke-width="1.2"/>
+          <circle cx="16" cy="15.5" r="1.8" fill="#14171f"/>
+        </svg>
+        GEO Probe <span>/ Signups</span>
+      </a>
+      <a class="mono" href="/" style="color:var(--ink-muted)">Back to landing page</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="kicker mono">Private admin</div>
+      <h1>Who signed up.</h1>
+      <p class="lead">Registrations collected from the free-access landing page, stored in D1. Enter your admin token to view or export the list.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="card auth">
+      <div class="field" style="max-width:420px">
+        <label class="mono" for="token">Admin token</label>
+        <input id="token" type="password" placeholder="Paste SIGNUP_ADMIN_TOKEN" autocomplete="off" spellcheck="false">
+      </div>
+      <button type="button" class="btn btn-primary" id="loadBtn">Load signups</button>
+      <button type="button" class="btn btn-secondary" id="refreshBtn" hidden>Refresh</button>
+      <button type="button" class="btn btn-secondary" id="exportBtn" hidden>Export CSV</button>
+    </div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="stats" id="stats" hidden>
+      <div class="card stat" style="--accent:#d96b43"><span class="s-lbl mono">Total signups</span><div class="s-val" id="statTotal">0</div><div class="s-sub">Unique work emails</div></div>
+      <div class="card stat" style="--accent:#2a7b76"><span class="s-lbl mono">Unique websites</span><div class="s-val" id="statSites">0</div><div class="s-sub">Distinct brand domains</div></div>
+      <div class="card stat" style="--accent:#e09f3e"><span class="s-lbl mono">Most common AI</span><div class="s-val" id="statAssistant" style="font-size:24px;letter-spacing:-.02em">–</div><div class="s-sub">Primary assistant selected</div></div>
+      <div class="card stat" style="--accent:#8792a6"><span class="s-lbl mono">Latest signup</span><div class="s-val" id="statLatest" style="font-size:22px;letter-spacing:-.02em">–</div><div class="s-sub" id="statLatestSub">UTC date</div></div>
+    </div>
+
+    <div class="card" id="tableCard" hidden>
+      <div class="toolbar">
+        <div><h2>Registrations <span class="count mono" id="visibleCount"></span></h2></div>
+        <div class="toolbar-actions">
+          <input id="search" type="search" placeholder="Search email, site, role…" aria-label="Search signups">
+          <select id="assistantFilter" aria-label="Filter by assistant"><option value="">All assistants</option></select>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Email</th><th>Website</th><th>Assistant</th><th>Role</th><th>Signed up (UTC)</th><th>Updated (UTC)</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>No signups match the current filter.</div>
+    </div>
+  </main>
+
+  <div class="container footer">
+    <p class="mono">GEO Probe / Signups &middot; Private &middot; Not indexed</p>
+    <p>Token is kept only in this browser tab's session storage.</p>
+  </div>
+
+  <script>
+  (function(){
+    var $ = function(id){return document.getElementById(id);};
+    var esc = function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});};
+    var rows = [], loaded = false;
+    var token = '';
+    try { token = sessionStorage.getItem('geo_probe_admin_token') || ''; } catch(e) {}
+    if (token) $('token').value = token;
+
+    function setMsg(text, kind){ var el=$('msg'); el.textContent=text; el.className='msg'+(kind?' '+kind:''); }
+    function fmtDate(s){ if(!s) return '–'; var d=new Date(s); return isNaN(d.getTime())?String(s):d.toISOString().replace('T',' ').slice(0,16)+' UTC'; }
+    function authHeaders(){ return { 'Authorization': 'Bearer ' + token }; }
+
+    async function load(){
+      token = $('token').value.trim();
+      if(!token){ setMsg('Enter your admin token first.','error'); return; }
+      try { sessionStorage.setItem('geo_probe_admin_token', token); } catch(e) {}
+      $('loadBtn').disabled = true; $('loadBtn').textContent = 'Loading…';
+      setMsg('');
+      try {
+        var res = await fetch('/api/signups', { headers: authHeaders(), cache: 'no-store' });
+        var data = await res.json().catch(function(){return {};});
+        if(!res.ok) throw new Error(data.error || ('Request failed ('+res.status+')'));
+        rows = data.signups || [];
+        loaded = true;
+        $('refreshBtn').hidden = false; $('exportBtn').hidden = false;
+        $('stats').hidden = false; $('tableCard').hidden = false;
+        renderStats();
+        renderFilterOptions();
+        renderTable();
+        setMsg('Loaded ' + rows.length + ' signup' + (rows.length===1?'':'s') + '.', 'ok');
+      } catch(err) {
+        setMsg(err.message || 'Could not load signups.', 'error');
+      } finally {
+        $('loadBtn').disabled = false; $('loadBtn').textContent = 'Load signups';
+      }
+    }
+
+    function renderStats(){
+      $('statTotal').textContent = rows.length;
+      $('statSites').textContent = new Set(rows.map(function(r){return r.website;})).size;
+      var counts = {};
+      rows.forEach(function(r){ if(r.assistant) counts[r.assistant]=(counts[r.assistant]||0)+1; });
+      var top = Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];})[0];
+      $('statAssistant').textContent = top || '–';
+      var latest = rows.slice().sort(function(a,b){return (b.signed_up_at||'').localeCompare(a.signed_up_at||'');})[0];
+      $('statLatest').textContent = latest ? String(latest.signed_up_at).slice(0,10) : '–';
+      $('statLatestSub').textContent = latest ? latest.email : 'UTC date';
+    }
+
+    function renderFilterOptions(){
+      var select = $('assistantFilter');
+      var prev = select.value;
+      var opts = Array.from(new Set(rows.map(function(r){return r.assistant;}).filter(Boolean))).sort();
+      select.innerHTML = '<option value="">All assistants</option>' + opts.map(function(o){return '<option value="'+esc(o)+'">'+esc(o)+'</option>';}).join('');
+      select.value = prev;
+    }
+
+    function visible(){
+      var q = $('search').value.trim().toLowerCase(), a = $('assistantFilter').value;
+      return rows.filter(function(r){
+        if(a && r.assistant!==a) return false;
+        if(q && ![r.email,r.website,r.assistant,r.role].join(' ').toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderTable(){
+      var list = visible();
+      $('visibleCount').textContent = list.length + ' / ' + rows.length;
+      $('empty').hidden = list.length > 0;
+      $('rows').innerHTML = list.map(function(r){
+        return '<tr>' +
+          '<td class="strong">'+esc(r.email)+'</td>' +
+          '<td><a href="https://'+esc(r.website)+'" target="_blank" rel="noopener noreferrer">'+esc(r.website)+'</a></td>' +
+          '<td><span class="pill'+(r.assistant==='ChatGPT'?' terracotta':'')+'">'+esc(r.assistant||'–')+'</span></td>' +
+          '<td>'+esc(r.role||'–')+'</td>' +
+          '<td>'+esc(fmtDate(r.signed_up_at))+'</td>' +
+          '<td>'+esc(fmtDate(r.updated_at))+'</td>' +
+          '</tr>';
+      }).join('');
+    }
+
+    async function exportCsv(){
+      try {
+        var res = await fetch('/api/signups?format=csv', { headers: authHeaders(), cache: 'no-store' });
+        if(!res.ok) throw new Error('Export failed ('+res.status+')');
+        var blob = await res.blob();
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'geo-probe-signups.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      } catch(err){ setMsg(err.message, 'error'); }
+    }
+
+    $('loadBtn').addEventListener('click', load);
+    $('refreshBtn').addEventListener('click', load);
+    $('exportBtn').addEventListener('click', exportCsv);
+    $('token').addEventListener('keydown', function(e){ if(e.key==='Enter') load(); });
+    $('search').addEventListener('input', function(){ if(loaded) renderTable(); });
+    $('assistantFilter').addEventListener('change', function(){ if(loaded) renderTable(); });
+    if (token && loaded === false) load();
+  })();
+  </script>
+</body>
+</html>

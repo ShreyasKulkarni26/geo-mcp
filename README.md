@@ -164,3 +164,17 @@ Dedicated product-level analysis and individual product listing analysis are not
 - Results represent a snapshot of the questions and answers collected, not universal AI search rankings.
 - Different AI models, locations and prompts can produce different results.
 - Search activity and citations are reported by the connected AI;
+
+---
+
+## Landing page & signups
+
+The free-access landing page is served at the Worker root: <https://geo-probe-mcp.hugo-fashion.workers.dev/>.
+
+Signups are validated and stored in the D1 `signups` table via `POST /api/signup` (idempotent by email, rate-limited). To view or export registrations:
+
+- Open `/signups` and paste `SIGNUP_ADMIN_TOKEN` (a Worker secret set with `npx wrangler secret put SIGNUP_ADMIN_TOKEN`).
+- Or call `GET /api/signups` / `GET /api/signups?format=csv` with `Authorization: Bearer <SIGNUP_ADMIN_TOKEN>`.
+- Or query D1 directly: `npx wrangler d1 execute geo-probe --remote --command "SELECT * FROM signups ORDER BY created_at DESC"`.
+
+Other static pages: `/handoff` (v2 handoff report), `/visibility-report` (Flipkart example), `/sample-report` (sample data).

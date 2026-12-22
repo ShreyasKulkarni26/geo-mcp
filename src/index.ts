@@ -30,6 +30,51 @@ function getQuestions(row:any):Question[]{return parse(row.questions_json,[]);}
 function getAnswers(row:any):Answer[]{return parse(row.answers_json,[]);}
 async function bumpLimit(key:string,max:number,windowMs:number){const slot=Math.floor(Date.now()/windowMs),bucket=`${key}:${slot}`;await env.DB.prepare(`INSERT INTO rate_limits(bucket,hits,window_start) VALUES(?,?,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1`).bind(bucket,1,Date.now()).run();const r=await env.DB.prepare("SELECT hits FROM rate_limits WHERE bucket=?").bind(bucket).first<{hits:number}>();if((r?.hits||0)>max)throw new Error("Service is busy. Please retry later.");}
 
+const SIGNUP_ASSISTANTS=new Set(["ChatGPT","Claude","Gemini","Perplexity","Other",""]);
+const isValidEmail=(v:string)=>v.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function equalSecret(a:string,b:string){if(a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
+async function handleSignupRequest(request:Request){
+  if(request.method!=="POST")return new Response("Method not allowed",{status:405});
+  try{
+    await bumpLimit("global-signup",40,60*60*1000);
+    const body=await request.json() as any;
+    const email=String(body?.email||"").trim().toLowerCase();
+    const websiteRaw=String(body?.website||"").trim();
+    const assistant=String(body?.assistant||"").trim();
+    const role=String(body?.role||"").trim().slice(0,120);
+    if(!isValidEmail(email))return Response.json({error:"Enter a valid work email address."},{status:400,headers:{"cache-control":"no-store"}});
+    if(!websiteRaw)return Response.json({error:"Enter your website."},{status:400,headers:{"cache-control":"no-store"}});
+    const website=normalizeDomain(websiteRaw);
+    if(!SIGNUP_ASSISTANTS.has(assistant))return Response.json({error:"Select a valid AI assistant."},{status:400,headers:{"cache-control":"no-store"}});
+    const existing=await env.DB.prepare("SELECT id FROM signups WHERE email=?").bind(email).first();
+    const ts=now();
+    if(existing){
+      await env.DB.prepare("UPDATE signups SET website=?,assistant=?,role=?,updated_at=? WHERE email=?").bind(website,assistant,role,ts,email).run();
+    }else{
+      await env.DB.prepare("INSERT INTO signups(id,email,website,assistant,role,signed_up_at,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)").bind(randomHex(12),email,website,assistant,role,ts,ts,ts).run();
+    }
+    return Response.json({ok:true,already_registered:!!existing},{headers:{"cache-control":"no-store"}});
+  }catch(e:any){
+    const message=e instanceof Error?e.message:"Signup failed";
+    return Response.json({error:message},{status:/busy/i.test(message)?429:400,headers:{"cache-control":"no-store"}});
+  }
+}
+async function handleSignupsList(request:Request,adminToken?:string){
+  if(!adminToken)return Response.json({error:"Signups admin is not configured."},{status:503,headers:{"cache-control":"no-store"}});
+  const auth=request.headers.get("authorization")||"";
+  const token=auth.startsWith("Bearer ")?auth.slice(7):"";
+  if(!equalSecret(token,adminToken))return Response.json({error:"Unauthorized"},{status:401,headers:{"cache-control":"no-store"}});
+  const rows=await env.DB.prepare("SELECT email,website,assistant,role,signed_up_at,created_at,updated_at FROM signups ORDER BY created_at DESC LIMIT 1000").all<any>();
+  const signups=rows.results||[];
+  if(new URL(request.url).searchParams.get("format")==="csv"){
+    const cell=(v:unknown)=>'"'+String(v??"").replace(/"/g,'""')+'"';
+    const cols=["email","website","assistant","role","signed_up_at","created_at","updated_at"];
+    const csv=[cols.join(","),...signups.map(r=>cols.map(c=>cell(r[c])).join(","))].join("\r\n");
+    return new Response(csv,{headers:{"content-type":"text/csv; charset=utf-8","content-disposition":"attachment; filename=geo-probe-signups.csv","cache-control":"no-store","x-content-type-options":"nosniff"}});
+  }
+  return Response.json({count:signups.length,signups},{headers:{"cache-control":"no-store"}});
+}
+
 function createServer(){
   const server=new McpServer({name:"GEO Probe",version:"0.3.0"});
 
@@ -118,7 +163,7 @@ function createServer(){
   });
 
   server.registerTool("submit_diagnosis",{
-    description:"Submit brand-aware diagnosis and finalize the shareable hosted HTML report. The report preserves the sample report's layout, filters, KPI cards, donut, share-of-voice bars, intent breakdown, source mix by intent, lost-question cards, cited-domain table, expandable prompt traces, fact checks and site checklist.",
+    description:"Submit brand-aware diagnosis and finalize the shareable hosted HTML report. The report includes the editorial layout, filters, KPI cards, donut, share-of-voice bars, intent breakdown, source mix by intent, lost-question cards, cited-domain table, expandable prompt traces, fact checks and site checklist.",
     inputSchema:{probe_id:z.string(),run_code:z.string(),gaps:z.array(z.object({id:z.string(),on_site:z.string(),try:z.string()})).default([]),facts:z.array(z.object({claim:z.string(),site:z.string(),verdict:z.enum(["wrong","ok","unclear"])})).default([]),audit:z.array(z.object({check:z.string(),ok:z.boolean(),note:z.string().optional()})).default([]),analysis:z.string().max(5000).default("")}
   },async({probe_id,run_code,gaps,facts,audit,analysis})=>{
     try{const row=await loadProbe(run_code);if(row.id!==probe_id||row.status!=="diagnosing")throw new Error("Probe is not in diagnosis phase.");const diagnosis:Diagnosis={gaps,facts,audit,analysis};const profile=getProfile(row),questions=getQuestions(row),answers=getAnswers(row);const report=buildReport({profile,competitors:parse(row.competitors_json,[]),brandDomains:parse(row.brand_domains_json,[]),socialDomains:parse(row.social_domains_json,[]),questions,answers,diagnosis,engine:row.engine,runDate:now(),size:row.size});await env.DB.prepare("UPDATE probes SET diagnosis_json=?,report_json=?,status='complete',updated_at=? WHERE id=?").bind(JSON.stringify(diagnosis),JSON.stringify(report),now(),row.id).run();return out({status:"complete",workflow:{phase:"4_of_4_complete",status:"complete",progress_percent:100},report_url:`${env.PUBLIC_ORIGIN.replace(/\/$/,"")}/r/${row.report_slug}`,report_summary:{appearance_rate:report.metrics.named_answers?Math.round(report.metrics.brand_appearances*100/report.metrics.named_answers):0,average_position:report.metrics.average_position,share_of_voice:report.metrics.share_of_voice,citation_rate:report.metrics.citation_rate,questions:report.metrics.answers},sharing_note:"This URL is unguessable but public to anyone who has it. Do not share the run code.",
@@ -176,6 +221,8 @@ export default {
     if(url.pathname==="/" )return workerEnv.ASSETS.fetch(new Request(new URL("/index.html",request.url)));
     if(url.pathname==="/sample-report")return workerEnv.ASSETS.fetch(new Request(new URL("/report-template.html",request.url)));
     if(url.pathname==="/health")return Response.json({ok:true,service:"GEO Probe MCP",version:"0.3.0",auth:"OAuth 2.1 authorization + public beta capability codes"});
+    if(url.pathname==="/api/signup")return handleSignupRequest(request);
+    if(url.pathname==="/api/signups")return handleSignupsList(request,workerEnv.SIGNUP_ADMIN_TOKEN);
     if(url.pathname.startsWith("/r/")){
       const slug=url.pathname.split("/")[2];if(!slug||slug.length!==40)return new Response("Not found",{status:404});
       const row=await workerEnv.DB.prepare("SELECT report_json FROM probes WHERE report_slug=? AND status='complete' AND expires_at>? ").bind(slug,now()).first<{report_json:string}>();if(!row)return new Response("Report not found or expired",{status:404});

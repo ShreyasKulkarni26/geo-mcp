@@ -845,9 +845,9 @@
       }
 
       // Signup form
-      // Set SIGNUP_ENDPOINT to your Worker/D1 signup route to persist registrations.
-      // When empty, the form confirms locally and stores the signup in localStorage.
-      var SIGNUP_ENDPOINT = '';
+      // On the deployed Worker, registrations are persisted to D1 via /api/signup.
+      // For local file:// previews, fall back to localStorage confirmation.
+      var SIGNUP_ENDPOINT = location.protocol === 'file:' ? '' : '/api/signup';
       var form = document.getElementById('signupForm');
       var formWrap = document.getElementById('signupFormWrap');
       var success = document.getElementById('signupSuccess');
@@ -902,10 +902,12 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           }).then(function (res) {
-            if (!res.ok) throw new Error('Signup failed');
-            showSuccess();
-          }).catch(function () {
-            setError('Could not complete signup right now. Please try again.', null);
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!res.ok) throw new Error(data.error || 'Could not complete signup right now. Please try again.');
+              showSuccess();
+            });
+          }).catch(function (err) {
+            setError(err.message || 'Could not complete signup right now. Please try again.', null);
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<span>Get access</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
           });
