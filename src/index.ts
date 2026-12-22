@@ -179,7 +179,7 @@ export default {
     if(url.pathname.startsWith("/r/")){
       const slug=url.pathname.split("/")[2];if(!slug||slug.length!==40)return new Response("Not found",{status:404});
       const row=await workerEnv.DB.prepare("SELECT report_json FROM probes WHERE report_slug=? AND status='complete' AND expires_at>? ").bind(slug,now()).first<{report_json:string}>();if(!row)return new Response("Report not found or expired",{status:404});
-      const report=JSON.parse(row.report_json);const safeReport=JSON.stringify(report).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");const asset=await workerEnv.ASSETS.fetch(new Request(new URL("/report-template.html",request.url)));let html=await asset.text();html=html.replace("<script>\nconst SAMPLE_DATA=",`<script>\nwindow.REPORT_DATA=${safeReport};\nconst SAMPLE_DATA=`);return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=60","x-content-type-options":"nosniff","referrer-policy":"no-referrer"}});
+      const report=JSON.parse(row.report_json);const safeReport=JSON.stringify(report).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");const asset=await workerEnv.ASSETS.fetch(new Request(new URL("/report-template.html",request.url)));let html=await asset.text();html=html.replace(/<script>\r?\nconst SAMPLE_DATA=/,`<script>\nwindow.REPORT_DATA=${safeReport};\nconst SAMPLE_DATA=`);return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=60","x-content-type-options":"nosniff","referrer-policy":"no-referrer"}});
     }
     return oauthProvider.fetch(request,workerEnv,ctx);
   },
